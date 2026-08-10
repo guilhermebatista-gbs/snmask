@@ -1,0 +1,223 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SNMask — input masking for ServiceNow</title>
+<meta name="description" content="Zero-dependency real-time input masking for ServiceNow Service Portal, Employee Center and the classic UI. One UI Script, one line per field, no CDN, no portal-theme edits.">
+<link rel="canonical" href="https://guilhermebatista-gbs.github.io/snmask/">
+<meta property="og:title" content="SNMask — input masking for ServiceNow">
+<meta property="og:description" content="One UI Script. Every mask. Zero theme edits. 5.3 KB gzipped, zero dependencies.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://guilhermebatista-gbs.github.io/snmask/">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='7' fill='%230F2B46'/><rect x='19' y='8' width='3' height='16' rx='1.5' fill='%2340D3AC'/><text x='6' y='22' font-family='monospace' font-size='15' font-weight='700' fill='%23F6F5F1'>S</text></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=DM+Sans:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/firacode/6.2.0/fira_code.min.css">
+<style>/*__CSS__*/</style>
+</head>
+<body>
+
+<nav>
+  <div class="wrap">
+    <span class="logo" aria-hidden="true"><i>S</i><i>N</i><i><span class="caret"></span></i></span>
+    <span class="brand">SNMask</span>
+    <span class="vtag">v1.1.0</span>
+    <div class="navlinks">
+      <a href="#playground">Playground</a>
+      <a href="#compare">Compare</a>
+      <a href="#install">Install</a>
+      <a href="#" data-repo target="_blank" rel="noopener">GitHub</a>
+    </div>
+  </div>
+</nav>
+
+<section class="hero">
+  <div class="rings" aria-hidden="true"></div>
+  <div class="wrap">
+    <div style="flex:1.25 1 420px;min-width:0">
+      <div class="eyebrow">Input masking for ServiceNow</div>
+      <h1>One UI Script. Every mask. Zero theme edits.</h1>
+      <p class="sub">Real-time input masking for Service Portal, Employee Center and the classic UI. One line per field, served straight from your instance — no CDN, no portal-theme surgery.</p>
+      <div class="cta">
+        <button type="button" class="btn btn-1" id="copy-hero">Copy snmask.js</button>
+        <a href="#playground" class="btn btn-2">Playground</a>
+      </div>
+      <p class="fine">v1.1.0 · MIT · copies the library to your clipboard</p>
+    </div>
+    <div style="flex:1 1 340px;min-width:0;max-width:520px">
+      <div class="card card-lg">
+        <div class="fieldhead" style="margin-bottom:14px">
+          <label class="flabel" for="sp_formfield_demo_phone">Phone · US</label>
+          <code class="fpreset">'phone'</code>
+        </div>
+        <input class="in-xl" id="sp_formfield_demo_phone" type="text" inputmode="numeric" placeholder="(415) 555-0132" autocomplete="off" autocapitalize="off" spellcheck="false">
+        <div class="rawrow" style="margin-top:12px;min-height:19px">
+          <span class="rawkey">unmasked</span>
+          <span class="rawval" id="hero-raw">—</span>
+          <span class="done" id="hero-done"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"></path></svg><span>complete</span></span>
+        </div>
+      </div>
+      <p style="margin:10px 4px 0;font-family:var(--mono);font-size:11.5px;color:var(--subtle)">live — this page runs the actual library, not a mock</p>
+    </div>
+  </div>
+</section>
+
+<section class="wrap">
+  <div class="proof">
+    <div><b>5.3 KB</b><span>gzipped</span></div>
+    <div><b>0</b><span>dependencies</span></div>
+    <div><b>1 line</b><span>per field</span></div>
+  </div>
+</section>
+
+<section id="playground" class="wrap pad" style="padding-bottom:8px">
+  <div class="eyebrow">Playground</div>
+  <h2>Every format, by region</h2>
+  <p class="lead">Type into any field. The unmasked value tracks underneath — and the Catalog Client Script writes itself alongside.</p>
+
+  <div class="pg">
+    <div class="pg-left">
+      <div class="tabs" role="tablist" aria-label="Regions">
+        <button class="tab" id="tab-eu" type="button" role="tab" aria-selected="true">European Union</button>
+        <button class="tab" id="tab-us" type="button" role="tab" aria-selected="false" tabindex="-1">United States</button>
+        <button class="tab" id="tab-latam" type="button" role="tab" aria-selected="false" tabindex="-1">Latin America <span class="dot" title="alphanumeric CNPJ — new for 2026"></span></button>
+      </div>
+
+      <div class="panels" id="panels"></div>
+
+      <div class="card cp">
+        <div style="display:flex;align-items:baseline;gap:12px;flex-wrap:wrap">
+          <h3 style="margin:0;font-weight:600;font-size:17px;color:var(--ink);letter-spacing:0">Custom patterns</h3>
+          <span style="font-size:13px;color:var(--muted)">Any string is a mask — non-token characters are literals.</span>
+        </div>
+        <div class="row">
+          <div style="flex:1 1 170px;min-width:0">
+            <label class="lbl" for="cp_pattern">Pattern</label>
+            <input class="in-md" id="cp_pattern" type="text" autocomplete="off" autocapitalize="off" spellcheck="false">
+          </div>
+          <div style="flex:1.4 1 220px;min-width:0">
+            <label class="lbl" for="custom_try">Try it</label>
+            <input class="in-md" id="custom_try" type="text" placeholder="type here" autocomplete="off" autocapitalize="off" spellcheck="false">
+            <div class="rawrow" style="margin-top:8px;min-height:16px">
+              <span class="rawkey">unmasked</span>
+              <span class="rawval" id="try-raw" style="font-size:12.5px">—</span>
+              <span class="done" id="try-done"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"></path></svg><span>complete</span></span>
+            </div>
+          </div>
+        </div>
+        <label style="display:flex;gap:8px;align-items:center;margin-top:12px;font-size:13px;color:var(--muted);cursor:pointer;width:fit-content">
+          <input type="checkbox" id="cp_lazy" style="accent-color:var(--accent);width:15px;height:15px;margin:0"> show placeholder skeleton
+          <code style="font-size:11.5px;color:var(--subtle)">lazy: false</code>
+        </label>
+        <div style="margin-top:16px;border-top:1px solid var(--line);overflow-x:auto">
+          <div class="toks">
+            <div class="h">Token</div><div class="h" style="padding-left:0">Accepts</div><div class="h" style="padding-left:0">Example</div>
+            <div class="c"><code>0</code></div><div class="c2">digit</div><div class="c3"><code>(000) 000-0000</code></div>
+            <div class="c"><code>a</code></div><div class="c2">letter, kept as typed</div><div class="c3"><code>aa-00</code></div>
+            <div class="c"><code>A</code></div><div class="c2">letter, forced UPPERCASE</div><div class="c3"><code>AAA-0000</code></div>
+            <div class="c"><code>z</code></div><div class="c2">letter, forced lowercase</div><div class="c3"><code>zzz.000</code></div>
+            <div class="c"><code>*</code></div><div class="c2">letter or digit</div><div class="c3"><code>***-***</code></div>
+            <div class="c"><code>W</code></div><div class="c2">letter or digit, UPPERCASE — the alphanumeric-CNPJ token</div><div class="c3"><code>WW.WWW.WWW/WWWW-00</code></div>
+            <div class="c"><code>S</code></div><div class="c2">any non-space character</div><div class="c3"><code>SSSS</code></div>
+            <div class="c"><code>K</code></div><div class="c2">digit or K — Chilean RUT check char</div><div class="c3"><code>0.000.000-K</code></div>
+            <div class="c"><code>\</code></div><div class="c2">escape — <code style="font-size:12px">\0</code> is a literal zero</div><div class="c3"><code>E\S00 0000 …</code></div>
+          </div>
+        </div>
+      </div>
+
+      <p style="margin:0;font-size:12.5px;color:var(--subtle);text-wrap:pretty">Formats verified against the 2026 official specs — SWIFT IBAN registry, EU VIES, Receita Federal. 42 fields on this page; the library ships <span id="presetcount">60+ presets</span>.</p>
+    </div>
+
+    <div class="pg-right">
+      <div class="snip">
+        <div class="snipbox">
+          <div class="sniphead">
+            <span class="t">Catalog Client Script · onLoad</span>
+            <span class="w" id="wired">nothing wired yet</span>
+            <button type="button" id="copy-pane">Copy</button>
+          </div>
+          <div class="snipbody" id="snipbody"></div>
+        </div>
+        <p style="margin:10px 2px 0;font-size:12.5px;line-height:1.55;color:var(--muted);text-wrap:pretty">Every field you touch is added here, live. Paste it into a Catalog Client Script — type <code style="font-size:11.5px">onLoad</code> — and it works in Portal and Employee Center.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="compare" class="wrap pad">
+  <div class="eyebrow">Compare</div>
+  <h2>We don't patch themes. We ship one script.</h2>
+  <p class="lead">The usual route is iMask.js from a CDN plus a Service Portal theme change. SNMask deletes the moving parts.</p>
+  <div class="cmp" role="table">
+    <div></div>
+    <div class="hd">iMask.js + theme edit</div>
+    <div class="hd us">SNMask</div>
+    <div class="rh">Install</div>
+    <div class="a">CDN script tag added to every portal theme</div>
+    <div class="b">One UI Script record</div>
+    <div class="rh">Runtime dependency</div>
+    <div class="a">External CDN on each page load</div>
+    <div class="b">None — served by the instance</div>
+    <div class="rh">Coverage</div>
+    <div class="a">Only portals whose theme you edited</div>
+    <div class="b">Portal · Employee Center · classic UI</div>
+    <div class="rh">Payload</div>
+    <div class="a">≈16 KB gzipped</div>
+    <div class="b">5.3 KB gzipped</div>
+    <div class="rh">Wiring a field</div>
+    <div class="a">Init code per field, by hand</div>
+    <div class="b"><code style="font-size:12px">SNMask.apply('field', 'preset')</code></div>
+    <div class="rh">UI Policy re-render</div>
+    <div class="a">Mask silently detaches</div>
+    <div class="b">Re-attaches automatically</div>
+  </div>
+</section>
+
+<section id="install" class="wrap pad">
+  <div class="eyebrow">Install</div>
+  <h2>Two records. Done.</h2>
+  <div class="steps">
+    <div class="card step">
+      <div class="n">1</div>
+      <h3>Create the UI Script</h3>
+      <p>Name it <code style="font-size:12.5px;color:var(--ink)">snmask</code> — the loader fetches it at <code style="font-size:12.5px;color:var(--ink)">/snmask.jsdbx</code>. Global, all UI types. Paste the library source.</p>
+      <button type="button" class="btn-sm" id="copy-s1">Copy library</button>
+      <div class="pre">
+        <div>/*! SNMask v1.1.0 — MIT */</div>
+        <div>(function (root) { … })(window);</div>
+      </div>
+    </div>
+    <div class="card step">
+      <div class="n">2</div>
+      <h3>Add the Catalog Client Script</h3>
+      <p>Type <code style="font-size:12.5px;color:var(--ink)">onLoad</code>. The playground writes the whole script for you — loader included — as you test fields.</p>
+      <button type="button" class="btn-sm" id="copy-s2">Copy script</button>
+      <div class="pre">
+        <div>SNMask.applyAll({</div>
+        <div>    phone_number: <span style="color:var(--accent-ink)">'phone'</span>,</div>
+        <div>    amount:       <span style="color:var(--accent-ink)">'currency'</span></div>
+        <div>});</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    <div class="frow">
+      <span class="logo" aria-hidden="true"><i>S</i><i>N</i><i><span class="caret"></span></i></span>
+      <span style="font-family:var(--mono);font-size:12.5px;color:var(--muted)">SNMask v1.1.0 · MIT License</span>
+      <span style="margin-left:auto;font-size:13px;color:var(--muted)">Built by Guilherme Batista da Silva · GBS Consultoria</span>
+      <a href="#" data-repo target="_blank" rel="noopener" style="font-family:var(--mono);font-size:12.5px">github.com/guilhermebatista-gbs/snmask</a>
+    </div>
+    <p style="margin:10px 0 0;font-size:12.5px;color:var(--subtle)">A single-file replacement for the iMask.js + portal-theme approach.</p>
+  </div>
+</footer>
+
+<script id="snmask-source" type="text/plain">/*__SNMASK_TEXT__*/</script>
+<script>/*__SNMASK__*/</script>
+<script>/*__SITEJS__*/</script>
+</body>
+</html>

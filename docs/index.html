@@ -3,123 +3,1284 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>SNMask — Playground</title>
-<style>
-  :root{
-    --bg:#0f1216; --panel:#171b21; --panel2:#1e242c; --line:#2a323c;
-    --ink:#e8edf3; --muted:#93a1b0; --accent:#62d0b0; --accent2:#7aa2f7; --warn:#f0a868;
-    --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
-  }
-  @media (prefers-color-scheme: light){
-    :root{ --bg:#f6f8fa; --panel:#ffffff; --panel2:#f0f3f6; --line:#dfe5ec;
-           --ink:#111820; --muted:#5c6b7a; --accent:#0f9d7e; --accent2:#3b6fd4; }
-  }
-  *{box-sizing:border-box}
-  body{margin:0;background:var(--bg);color:var(--ink);
-       font:15px/1.55 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}
-  .wrap{max-width:1080px;margin:0 auto;padding:40px 20px 80px}
-  header{margin-bottom:32px}
-  h1{margin:0 0 6px;font-size:28px;letter-spacing:-.02em}
-  h1 span{color:var(--accent)}
-  .sub{color:var(--muted);margin:0}
-  .badges{margin-top:14px;display:flex;gap:8px;flex-wrap:wrap}
-  .badge{background:var(--panel2);border:1px solid var(--line);border-radius:999px;
-         padding:3px 11px;font-size:12px;color:var(--muted)}
-  h2{font-size:14px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);
-     margin:36px 0 14px;font-weight:600}
-  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:14px}
-  .card{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:14px 16px}
-  .card label{display:block;font-size:12px;font-weight:600;color:var(--muted);
-              text-transform:uppercase;letter-spacing:.05em;margin-bottom:7px}
-  .card .preset{font-family:var(--mono);font-size:11px;color:var(--accent2);float:right;
-                text-transform:none;letter-spacing:0}
-  input[type=text]{width:100%;background:var(--panel2);border:1px solid var(--line);
-    border-radius:7px;color:var(--ink);padding:9px 11px;font:14px var(--mono);outline:none}
-  input[type=text]:focus{border-color:var(--accent);box-shadow:0 0 0 3px rgba(98,208,176,.15)}
-  .raw{margin-top:7px;font:11px var(--mono);color:var(--muted);min-height:15px}
-  .raw b{color:var(--accent)}
-  .ok{color:var(--accent)}
-  .play{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:18px}
-  .row{display:flex;gap:12px;flex-wrap:wrap;align-items:flex-end}
-  .row>div{flex:1;min-width:200px}
-  table.tok{border-collapse:collapse;width:100%;margin-top:14px;font-size:13px}
-  table.tok td,table.tok th{border-bottom:1px solid var(--line);padding:6px 8px;text-align:left}
-  table.tok th{color:var(--muted);font-size:11px;text-transform:uppercase;letter-spacing:.06em}
-  table.tok code{font-family:var(--mono);color:var(--accent)}
-  pre{background:var(--panel2);border:1px solid var(--line);border-radius:8px;padding:14px;
-      overflow:auto;font:12.5px/1.55 var(--mono);margin:0}
-  .hint{color:var(--muted);font-size:13px;margin:0 0 14px}
-  footer{margin-top:48px;padding-top:20px;border-top:1px solid var(--line);
-         color:var(--muted);font-size:12.5px}
-  .chk{display:flex;gap:16px;align-items:center;margin:12px 0 0;font-size:13px;color:var(--muted)}
-  .chk label{display:flex;gap:6px;align-items:center;cursor:pointer}
+<title>SNMask — input masking for ServiceNow</title>
+<meta name="description" content="Zero-dependency real-time input masking for ServiceNow Service Portal, Employee Center and the classic UI. One UI Script, one line per field, no CDN, no portal-theme edits.">
+<link rel="canonical" href="https://guilhermebatista-gbs.github.io/snmask/">
+<meta property="og:title" content="SNMask — input masking for ServiceNow">
+<meta property="og:description" content="One UI Script. Every mask. Zero theme edits. 5.3 KB gzipped, zero dependencies.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://guilhermebatista-gbs.github.io/snmask/">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='7' fill='%230F2B46'/><rect x='19' y='8' width='3' height='16' rx='1.5' fill='%2340D3AC'/><text x='6' y='22' font-family='monospace' font-size='15' font-weight='700' fill='%23F6F5F1'>S</text></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=DM+Sans:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/firacode/6.2.0/fira_code.min.css">
+<style>/* SNMask landing — design by GBS design system, rebuilt dependency-free.
+   Tokens and palette come from the original design; the dc-runtime
+   style-hover/style-focus attributes became real CSS classes. */
+
+:root{
+  --bg:#0F2B46; --card:#163551; --field:#0B2033;
+  --line:rgba(64,211,172,.16); --line-strong:rgba(64,211,172,.40);
+  --hairline:rgba(246,245,241,.10);
+  --ink:#F6F5F1; --muted:rgba(246,245,241,.68); --subtle:rgba(246,245,241,.45);
+  --accent:#40D3AC; --accent-ink:#40D3AC; --accent-hi:#86F2CC;
+  --ok:#40D3AC; --ok-ink:#40D3AC;
+  --ring:0 0 0 3px rgba(64,211,172,.28);
+  --code-bg:#0A1D31; --code-ink:#DFE9F0; --code-muted:#7E95A8; --code-str:#5DDAB7;
+  --code-hl:rgba(64,211,172,.14); --code-line:rgba(246,245,241,.08);
+  --nav-bg:rgba(15,43,70,.75);
+  --btn-bg:#40D3AC; --btn-ink:#0F2B46; --btn-bg-h:#86F2CC;
+  --btn2-line:rgba(64,211,172,.45); --btn2-ink:#F6F5F1; --btn2-bg-h:rgba(64,211,172,.10);
+  --chip-bg:rgba(64,211,172,.12); --colhl:rgba(64,211,172,.07);
+  --caret:#40D3AC; --ring-a:.10;
+  --dur:180ms; --dur-slow:320ms; --blink:1.1s;
+  --ease-out:cubic-bezier(0.2,0.8,0.2,1);
+  --radius-sm:8px; --radius-lg:16px; --radius-full:9999px;
+  --shadow-sm:0 1px 2px rgba(0,0,0,.24); --shadow-lg:0 8px 24px rgba(0,0,0,.28);
+  --mono:'Fira Code',ui-monospace,'SF Mono',Menlo,Consolas,monospace;
+  --ui:'Inter',system-ui,-apple-system,'Segoe UI',sans-serif;
+  --copy:'DM Sans','Inter',system-ui,sans-serif;
+  color-scheme:dark;
+}
+@media (prefers-color-scheme: light){:root{
+  --bg:#F6F5F1; --card:#FFFFFF; --field:#F4F2EC;
+  --line:rgba(15,43,70,.12); --line-strong:rgba(15,43,70,.30);
+  --hairline:rgba(15,43,70,.10);
+  --ink:#0F2B46; --muted:#556778; --subtle:#8895A3;
+  --accent:#0FB686; --accent-ink:#0B7C5D; --accent-hi:#0A6E53;
+  --ok:#0FB686; --ok-ink:#0B7C5D;
+  --ring:0 0 0 3px rgba(15,182,134,.22);
+  --nav-bg:rgba(246,245,241,.80);
+  --btn-bg:#0F2B46; --btn-ink:#F6F5F1; --btn-bg-h:#1F466B;
+  --btn2-line:rgba(15,43,70,.30); --btn2-ink:#0F2B46; --btn2-bg-h:rgba(15,43,70,.05);
+  --chip-bg:rgba(15,182,134,.10); --colhl:rgba(15,182,134,.06);
+  --caret:#0FB686; --ring-a:.14;
+  --shadow-sm:0 1px 2px rgba(15,43,70,.06); --shadow-lg:0 8px 24px rgba(15,43,70,.10);
+  color-scheme:light;
+}}
+
+*{box-sizing:border-box}
+html{background:var(--bg);scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--copy);-webkit-font-smoothing:antialiased}
+a{color:var(--accent-ink);text-decoration:none}
+a:hover{color:var(--accent-hi);text-decoration:underline}
+::selection{background:rgba(64,211,172,.32)}
+input::placeholder{color:var(--subtle);opacity:1}
+input{caret-color:var(--caret)}
+h1,h2,h3{font-family:var(--ui);letter-spacing:-.02em;text-wrap:balance}
+code{font-family:var(--mono)}
+
+@keyframes snm-blink{0%,52%{opacity:1}53%,100%{opacity:0}}
+@keyframes snm-draw{from{stroke-dashoffset:24}to{stroke-dashoffset:0}}
+@keyframes snm-pop{from{opacity:0;transform:translateY(2px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion: reduce){
+  :root{--dur:0ms;--dur-slow:0ms;--blink:9999s}
+  html{scroll-behavior:auto}
+  *{animation-duration:.001ms !important;animation-iteration-count:1 !important;transition-duration:.001ms !important}
+}
+
+.wrap{max-width:1160px;margin:0 auto;padding-left:24px;padding-right:24px}
+.eyebrow{font-family:var(--ui);font-size:12.5px;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:var(--accent-ink);margin-bottom:12px}
+.lead{margin:12px 0 0;max-width:62ch;font-size:15.5px;line-height:1.6;color:var(--muted);text-wrap:pretty}
+section h2{margin:0;font-weight:500;font-size:clamp(26px,3vw,36px);line-height:1.15;color:var(--ink)}
+
+/* nav */
+nav{position:sticky;top:0;z-index:60;background:var(--nav-bg);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-bottom:1px solid var(--hairline)}
+nav .wrap{padding-top:12px;padding-bottom:12px;display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.logo{display:inline-flex;gap:3px}
+.logo i{width:19px;height:23px;border:1.5px solid var(--line-strong);border-radius:6px;background:var(--field);display:grid;place-items:center;font-family:var(--mono);font-weight:700;font-size:12px;color:var(--ink);font-style:normal}
+.logo .caret{width:2.5px;height:12px;border-radius:1px;background:var(--accent);animation:snm-blink var(--blink) step-end infinite}
+.brand{font-family:var(--ui);font-weight:600;font-size:16px;letter-spacing:-.01em;color:var(--ink)}
+.vtag{font-family:var(--mono);font-size:10.5px;color:var(--subtle);border:1px solid var(--line);border-radius:var(--radius-full);padding:2px 8px}
+.navlinks{margin-left:auto;display:flex;gap:22px;align-items:center;font-family:var(--ui);font-size:13.5px;font-weight:500}
+.navlinks a{color:var(--muted)}
+.navlinks a:hover{color:var(--ink);text-decoration:none}
+
+/* buttons */
+.btn{display:inline-flex;align-items:center;font-family:var(--ui);font-weight:600;font-size:14px;border-radius:var(--radius-sm);padding:12px 22px;cursor:pointer;transition:background var(--dur) var(--ease-out),transform var(--dur) var(--ease-out)}
+.btn-1{color:var(--btn-ink);background:var(--btn-bg);border:1px solid transparent}
+.btn-1:hover{background:var(--btn-bg-h)}
+.btn-2{color:var(--btn2-ink);background:transparent;border:1px solid var(--btn2-line)}
+.btn-2:hover{background:var(--btn2-bg-h);color:var(--btn2-ink);text-decoration:none}
+.btn:active{transform:scale(.98)}
+.btn:focus-visible,button:focus-visible,input:focus-visible,a:focus-visible{outline:none;box-shadow:var(--ring)}
+.btn-sm{font-family:var(--ui);font-weight:600;font-size:13px;color:var(--btn2-ink);background:transparent;border:1px solid var(--btn2-line);border-radius:var(--radius-sm);padding:9px 16px;cursor:pointer;transition:background var(--dur) var(--ease-out)}
+.btn-sm:hover{background:var(--btn2-bg-h)}
+
+/* hero */
+.hero{position:relative;overflow:hidden}
+.hero .rings{position:absolute;top:-300px;right:-340px;width:920px;height:920px;border-radius:50%;background:repeating-radial-gradient(circle,rgba(64,211,172,var(--ring-a)) 0 1px,transparent 1px 88px);pointer-events:none}
+.hero .wrap{position:relative;padding-top:84px;padding-bottom:56px;display:flex;flex-wrap:wrap;gap:48px;align-items:center}
+.hero h1{margin:0;font-weight:500;font-size:clamp(38px,5vw,58px);line-height:1.06;color:var(--ink)}
+.hero p.sub{margin:20px 0 0;max-width:54ch;font-size:17px;line-height:1.65;color:var(--muted);text-wrap:pretty}
+.hero .cta{display:flex;gap:12px;flex-wrap:wrap;margin-top:28px}
+.hero .fine{margin:14px 0 0;font-family:var(--mono);font-size:12px;color:var(--subtle)}
+
+/* cards / fields */
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius-lg);box-shadow:var(--shadow-sm);min-width:0}
+.card-lg{padding:22px 24px;box-shadow:var(--shadow-lg)}
+.fieldhead{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.flabel{font-family:var(--ui);font-size:11.5px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+.fpreset{margin-left:auto;font-family:var(--mono);font-size:11px;color:var(--subtle)}
+input[type=text]{width:100%;background:var(--field);border:1px solid var(--line);color:var(--ink);font-family:var(--mono);outline:none;transition:border-color var(--dur) var(--ease-out),box-shadow var(--dur) var(--ease-out)}
+input[type=text]:focus{border-color:var(--accent);box-shadow:var(--ring)}
+.in-xl{border-radius:10px;padding:15px 17px;font-size:23px;letter-spacing:.02em}
+.in-lg{border-radius:10px;padding:13px 15px;font-size:20px;letter-spacing:.02em}
+.in-md{border-radius:8px;padding:10px 12px;font-size:15px}
+.in-sm{border-radius:7px;padding:8px 10px;font-size:14.5px}
+.rawrow{display:flex;align-items:center;gap:8px;margin-top:10px;min-height:18px}
+.rawkey{font-family:var(--mono);font-size:11px;letter-spacing:.06em;color:var(--subtle)}
+.rawval{font-family:var(--mono);font-size:13px;overflow-wrap:anywhere;color:var(--subtle)}
+.rawval.on{color:var(--ink)}
+.done{display:none;align-items:center;gap:5px;margin-left:auto;color:var(--ok-ink);animation:snm-pop var(--dur-slow) var(--ease-out)}
+.done.show{display:inline-flex}
+.done path{stroke-dasharray:24;stroke-dashoffset:24;animation:snm-draw var(--dur-slow) var(--ease-out) forwards}
+.done span{font-family:var(--mono);font-size:11px;letter-spacing:.06em}
+.badge{font-family:var(--mono);font-size:10px;letter-spacing:.08em;color:var(--ok-ink);background:var(--chip-bg);border:1px solid var(--line-strong);border-radius:var(--radius-full);padding:2px 9px}
+.note{margin:10px 0 0;font-size:12.5px;line-height:1.5;color:var(--muted);text-wrap:pretty}
+
+/* proof strip */
+.proof{display:flex;flex-wrap:wrap;gap:12px 56px;padding:18px 4px;border-top:1px solid var(--hairline);border-bottom:1px solid var(--hairline)}
+.proof div{display:flex;align-items:baseline;gap:9px}
+.proof b{font-family:var(--mono);font-size:19px;font-weight:500;color:var(--ink)}
+.proof span{font-family:var(--ui);font-size:11.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--subtle)}
+
+/* playground */
+.pg{display:flex;flex-wrap:wrap;gap:26px;margin-top:26px}
+.pg-left{flex:1.55 1 480px;min-width:0;display:flex;flex-direction:column;gap:22px}
+.pg-right{flex:1 1 330px;min-width:0}
+.tabs{display:flex;gap:6px;flex-wrap:wrap}
+.tab{font-family:var(--ui);font-size:14px;font-weight:500;padding:9px 16px;border-radius:var(--radius-sm);border:1px solid transparent;background:transparent;color:var(--muted);cursor:pointer;transition:all var(--dur) var(--ease-out);display:inline-flex;align-items:center;gap:7px}
+.tab:hover{color:var(--ink)}
+.tab[aria-selected="true"]{background:var(--card);border-color:var(--line-strong);color:var(--ink)}
+.tab .dot{width:6px;height:6px;border-radius:50%;background:var(--accent);display:inline-block}
+.panels{display:grid}
+.panel{grid-area:1/1;min-width:0;display:flex;flex-direction:column;gap:12px;transition:opacity var(--dur) var(--ease-out)}
+.panel[hidden]{visibility:hidden;opacity:0;pointer-events:none;display:flex}
+.grid-feat{display:grid;grid-template-columns:repeat(auto-fit,minmax(285px,1fr));gap:12px}
+.grid-rest{display:grid;grid-template-columns:repeat(auto-fill,minmax(228px,1fr));gap:10px}
+.feat{padding:18px 20px}
+.mini{border:1px solid var(--line);border-radius:10px;padding:11px 13px;min-width:0}
+.mini .top{display:flex;align-items:baseline;gap:8px;margin-bottom:8px}
+.mini label{font-family:var(--ui);font-size:10.5px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mini code{margin-left:auto;font-family:var(--mono);font-size:10px;color:var(--subtle)}
+.mini .rawrow{margin-top:7px;min-height:14px;gap:6px}
+.mini .rawval{font-size:10.5px}
+
+/* custom patterns */
+.cp{padding:20px 22px 16px}
+.cp .row{display:flex;gap:14px;flex-wrap:wrap;margin-top:16px}
+.cp .lbl{display:block;font-family:var(--ui);font-size:10.5px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin-bottom:7px}
+.toks{min-width:420px;display:grid;grid-template-columns:max-content 1fr max-content;font-size:13px;color:var(--muted)}
+.toks .h{padding:9px 18px 7px 2px;font-family:var(--ui);font-size:10.5px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--subtle)}
+.toks .c{padding:6px 18px 6px 2px;border-top:1px solid var(--line)}
+.toks .c2{padding:6px 18px 6px 0;border-top:1px solid var(--line)}
+.toks .c3{padding:6px 0;border-top:1px solid var(--line)}
+.toks code{color:var(--accent-ink)}
+.toks .c3 code{color:var(--muted);font-size:12px}
+
+/* snippet pane */
+.snip{position:sticky;top:84px}
+.snipbox{background:var(--code-bg);border:1px solid var(--line);border-radius:var(--radius-lg);overflow:hidden;box-shadow:var(--shadow-lg)}
+.sniphead{display:flex;align-items:center;gap:10px;padding:11px 14px;border-bottom:1px solid var(--code-line)}
+.sniphead .t{font-family:var(--mono);font-size:10.5px;letter-spacing:.1em;color:var(--code-muted);text-transform:uppercase}
+.sniphead .w{margin-left:auto;font-family:var(--mono);font-size:11px;color:var(--code-str);white-space:nowrap}
+.sniphead button{font-family:var(--mono);font-size:11.5px;color:#DFE9F0;background:transparent;border:1px solid rgba(246,245,241,.22);border-radius:7px;padding:5px 12px;cursor:pointer;transition:background var(--dur) var(--ease-out)}
+.sniphead button:hover{background:rgba(246,245,241,.07)}
+.snipbody{padding:12px 2px;overflow:auto;max-height:min(64vh,660px)}
+.snipbody div{white-space:pre;font-family:var(--mono);font-size:12.5px;line-height:1.66;padding:0 14px;color:var(--code-ink);transition:background 450ms var(--ease-out)}
+.snipbody div.m{color:var(--code-muted)}
+.snipbody div.h{background:var(--code-hl)}
+.snipbody .s{color:var(--code-str)}
+
+/* compare */
+.cmp{margin-top:26px;border:1px solid var(--line);border-radius:var(--radius-lg);overflow:hidden;display:grid;grid-template-columns:minmax(86px,.72fr) 1fr 1.08fr;background:var(--card)}
+.cmp>div{padding:13px 16px}
+.cmp .hd{font-family:var(--ui);font-size:11.5px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.cmp .hd.us{color:var(--ink);background:var(--colhl)}
+.cmp .rh{border-top:1px solid var(--line);font-family:var(--ui);font-size:11px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--subtle)}
+.cmp .a{border-top:1px solid var(--line);font-size:13.5px;line-height:1.5;color:var(--muted)}
+.cmp .b{border-top:1px solid var(--line);font-size:13.5px;line-height:1.5;color:var(--ink);background:var(--colhl)}
+
+/* install */
+.steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(290px,1fr));gap:16px;margin-top:26px}
+.step{padding:24px}
+.step .n{font-family:var(--ui);font-weight:600;font-size:38px;line-height:1;color:var(--accent-ink)}
+.step h3{margin:14px 0 8px;font-weight:600;font-size:18px;color:var(--ink);letter-spacing:0}
+.step p{margin:0 0 16px;font-size:14px;line-height:1.6;color:var(--muted);text-wrap:pretty}
+.step .pre{margin-top:14px;background:var(--field);border:1px solid var(--line);border-radius:8px;padding:10px 12px;font-family:var(--mono);font-size:11.5px;line-height:1.6;color:var(--muted)}
+.step .pre div{white-space:pre}
+
+footer{margin-top:64px;border-top:1px solid var(--hairline)}
+footer .wrap{padding-top:30px;padding-bottom:64px}
+.frow{display:flex;flex-wrap:wrap;gap:14px 28px;align-items:center}
+.frow .logo i{width:16px;height:19px;font-size:10px}
+.frow .logo .caret{height:10px;width:2px;animation:none}
+
+section.pad{padding-top:84px;scroll-margin-top:70px}
 </style>
 </head>
 <body>
-<div class="wrap">
 
-<header>
-  <h1>SN<span>Mask</span> — playground</h1>
-  <p class="sub">Zero-dependency input masking for ServiceNow — EU, US and Latin America presets, all verified against official 2026 formats. Type in any field below.</p>
-  <div class="badges">
-    <span class="badge">no CDN</span>
-    <span class="badge">no Service Portal theme change</span>
-    <span class="badge">Portal + Employee Center + classic UI</span>
-    <span class="badge" id="size">~5.3 KB gzipped</span>
-    <span class="badge">formats verified 2026 · CNPJ alfanumérico ready</span>
-  </div>
-</header>
-
-<h2>European Union</h2>
-<div class="grid" id="grid-eu"></div>
-
-<h2>United States</h2>
-<div class="grid" id="grid-us"></div>
-
-<h2>Latin America</h2>
-<div class="grid" id="grid-latam"></div>
-
-<h2>Custom pattern</h2>
-<div class="play">
-  <p class="hint">Any string works as a mask. Characters that are not tokens are treated as literals.</p>
-  <div class="row">
-    <div>
-      <label style="font-size:12px;color:var(--muted);display:block;margin-bottom:6px">PATTERN</label>
-      <input type="text" id="pat" value="AAA-0000">
-    </div>
-    <div>
-      <label style="font-size:12px;color:var(--muted);display:block;margin-bottom:6px">TRY IT</label>
-      <input type="text" id="try" placeholder="type here">
+<nav>
+  <div class="wrap">
+    <span class="logo" aria-hidden="true"><i>S</i><i>N</i><i><span class="caret"></span></i></span>
+    <span class="brand">SNMask</span>
+    <span class="vtag">v1.1.0</span>
+    <div class="navlinks">
+      <a href="#playground">Playground</a>
+      <a href="#compare">Compare</a>
+      <a href="#install">Install</a>
+      <a href="#" data-repo target="_blank" rel="noopener">GitHub</a>
     </div>
   </div>
-  <div class="chk">
-    <label><input type="checkbox" id="lazy"> show placeholder skeleton (<code>lazy: false</code>)</label>
-  </div>
-  <div class="raw" id="try-raw"></div>
-  <table class="tok">
-    <tr><th>Token</th><th>Accepts</th><th>Example pattern</th></tr>
-    <tr><td><code>0</code></td><td>digit</td><td><code>(000) 000-0000</code></td></tr>
-    <tr><td><code>a</code></td><td>letter, kept as typed</td><td><code>aa-00</code></td></tr>
-    <tr><td><code>A</code></td><td>letter, forced UPPERCASE</td><td><code>AAA-0000</code></td></tr>
-    <tr><td><code>z</code></td><td>letter, forced lowercase</td><td><code>zzz.000</code></td></tr>
-    <tr><td><code>*</code></td><td>letter or digit</td><td><code>***-***</code></td></tr>
-    <tr><td><code>W</code></td><td>letter or digit, UPPERCASE</td><td><code>WWW 000</code></td></tr>
-    <tr><td><code>S</code></td><td>any non-space character</td><td><code>SSSS</code></td></tr>
-    <tr><td><code>K</code></td><td>digit or letter K (Chilean RUT check char)</td><td><code>0.000.000-K</code></td></tr>
-    <tr><td><code>\</code></td><td>escape — <code>\0</code> is a literal zero, <code>\S</code> a literal S</td><td><code>E\S00 0000 …</code></td></tr>
-  </table>
-</div>
+</nav>
 
-<h2>The Catalog Client Script this produces</h2>
-<pre id="snippet"></pre>
+<section class="hero">
+  <div class="rings" aria-hidden="true"></div>
+  <div class="wrap">
+    <div style="flex:1.25 1 420px;min-width:0">
+      <div class="eyebrow">Input masking for ServiceNow</div>
+      <h1>One UI Script. Every mask. Zero theme edits.</h1>
+      <p class="sub">Real-time input masking for Service Portal, Employee Center and the classic UI. One line per field, served straight from your instance — no CDN, no portal-theme surgery.</p>
+      <div class="cta">
+        <button type="button" class="btn btn-1" id="copy-hero">Copy snmask.js</button>
+        <a href="#playground" class="btn btn-2">Playground</a>
+      </div>
+      <p class="fine">v1.1.0 · MIT · copies the library to your clipboard</p>
+    </div>
+    <div style="flex:1 1 340px;min-width:0;max-width:520px">
+      <div class="card card-lg">
+        <div class="fieldhead" style="margin-bottom:14px">
+          <label class="flabel" for="sp_formfield_demo_phone">Phone · US</label>
+          <code class="fpreset">'phone'</code>
+        </div>
+        <input class="in-xl" id="sp_formfield_demo_phone" type="text" inputmode="numeric" placeholder="(415) 555-0132" autocomplete="off" autocapitalize="off" spellcheck="false">
+        <div class="rawrow" style="margin-top:12px;min-height:19px">
+          <span class="rawkey">unmasked</span>
+          <span class="rawval" id="hero-raw">—</span>
+          <span class="done" id="hero-done"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"></path></svg><span>complete</span></span>
+        </div>
+      </div>
+      <p style="margin:10px 4px 0;font-family:var(--mono);font-size:11.5px;color:var(--subtle)">live — this page runs the actual library, not a mock</p>
+    </div>
+  </div>
+</section>
+
+<section class="wrap">
+  <div class="proof">
+    <div><b>5.3 KB</b><span>gzipped</span></div>
+    <div><b>0</b><span>dependencies</span></div>
+    <div><b>1 line</b><span>per field</span></div>
+  </div>
+</section>
+
+<section id="playground" class="wrap pad" style="padding-bottom:8px">
+  <div class="eyebrow">Playground</div>
+  <h2>Every format, by region</h2>
+  <p class="lead">Type into any field. The unmasked value tracks underneath — and the Catalog Client Script writes itself alongside.</p>
+
+  <div class="pg">
+    <div class="pg-left">
+      <div class="tabs" role="tablist" aria-label="Regions">
+        <button class="tab" id="tab-eu" type="button" role="tab" aria-selected="true">European Union</button>
+        <button class="tab" id="tab-us" type="button" role="tab" aria-selected="false" tabindex="-1">United States</button>
+        <button class="tab" id="tab-latam" type="button" role="tab" aria-selected="false" tabindex="-1">Latin America <span class="dot" title="alphanumeric CNPJ — new for 2026"></span></button>
+      </div>
+
+      <div class="panels" id="panels"></div>
+
+      <div class="card cp">
+        <div style="display:flex;align-items:baseline;gap:12px;flex-wrap:wrap">
+          <h3 style="margin:0;font-weight:600;font-size:17px;color:var(--ink);letter-spacing:0">Custom patterns</h3>
+          <span style="font-size:13px;color:var(--muted)">Any string is a mask — non-token characters are literals.</span>
+        </div>
+        <div class="row">
+          <div style="flex:1 1 170px;min-width:0">
+            <label class="lbl" for="cp_pattern">Pattern</label>
+            <input class="in-md" id="cp_pattern" type="text" autocomplete="off" autocapitalize="off" spellcheck="false">
+          </div>
+          <div style="flex:1.4 1 220px;min-width:0">
+            <label class="lbl" for="custom_try">Try it</label>
+            <input class="in-md" id="custom_try" type="text" placeholder="type here" autocomplete="off" autocapitalize="off" spellcheck="false">
+            <div class="rawrow" style="margin-top:8px;min-height:16px">
+              <span class="rawkey">unmasked</span>
+              <span class="rawval" id="try-raw" style="font-size:12.5px">—</span>
+              <span class="done" id="try-done"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"></path></svg><span>complete</span></span>
+            </div>
+          </div>
+        </div>
+        <label style="display:flex;gap:8px;align-items:center;margin-top:12px;font-size:13px;color:var(--muted);cursor:pointer;width:fit-content">
+          <input type="checkbox" id="cp_lazy" style="accent-color:var(--accent);width:15px;height:15px;margin:0"> show placeholder skeleton
+          <code style="font-size:11.5px;color:var(--subtle)">lazy: false</code>
+        </label>
+        <div style="margin-top:16px;border-top:1px solid var(--line);overflow-x:auto">
+          <div class="toks">
+            <div class="h">Token</div><div class="h" style="padding-left:0">Accepts</div><div class="h" style="padding-left:0">Example</div>
+            <div class="c"><code>0</code></div><div class="c2">digit</div><div class="c3"><code>(000) 000-0000</code></div>
+            <div class="c"><code>a</code></div><div class="c2">letter, kept as typed</div><div class="c3"><code>aa-00</code></div>
+            <div class="c"><code>A</code></div><div class="c2">letter, forced UPPERCASE</div><div class="c3"><code>AAA-0000</code></div>
+            <div class="c"><code>z</code></div><div class="c2">letter, forced lowercase</div><div class="c3"><code>zzz.000</code></div>
+            <div class="c"><code>*</code></div><div class="c2">letter or digit</div><div class="c3"><code>***-***</code></div>
+            <div class="c"><code>W</code></div><div class="c2">letter or digit, UPPERCASE — the alphanumeric-CNPJ token</div><div class="c3"><code>WW.WWW.WWW/WWWW-00</code></div>
+            <div class="c"><code>S</code></div><div class="c2">any non-space character</div><div class="c3"><code>SSSS</code></div>
+            <div class="c"><code>K</code></div><div class="c2">digit or K — Chilean RUT check char</div><div class="c3"><code>0.000.000-K</code></div>
+            <div class="c"><code>\</code></div><div class="c2">escape — <code style="font-size:12px">\0</code> is a literal zero</div><div class="c3"><code>E\S00 0000 …</code></div>
+          </div>
+        </div>
+      </div>
+
+      <p style="margin:0;font-size:12.5px;color:var(--subtle);text-wrap:pretty">Formats verified against the 2026 official specs — SWIFT IBAN registry, EU VIES, Receita Federal. 42 fields on this page; the library ships <span id="presetcount">60+ presets</span>.</p>
+    </div>
+
+    <div class="pg-right">
+      <div class="snip">
+        <div class="snipbox">
+          <div class="sniphead">
+            <span class="t">Catalog Client Script · onLoad</span>
+            <span class="w" id="wired">nothing wired yet</span>
+            <button type="button" id="copy-pane">Copy</button>
+          </div>
+          <div class="snipbody" id="snipbody"></div>
+        </div>
+        <p style="margin:10px 2px 0;font-size:12.5px;line-height:1.55;color:var(--muted);text-wrap:pretty">Every field you touch is added here, live. Paste it into a Catalog Client Script — type <code style="font-size:11.5px">onLoad</code> — and it works in Portal and Employee Center.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="compare" class="wrap pad">
+  <div class="eyebrow">Compare</div>
+  <h2>We don't patch themes. We ship one script.</h2>
+  <p class="lead">The usual route is iMask.js from a CDN plus a Service Portal theme change. SNMask deletes the moving parts.</p>
+  <div class="cmp" role="table">
+    <div></div>
+    <div class="hd">iMask.js + theme edit</div>
+    <div class="hd us">SNMask</div>
+    <div class="rh">Install</div>
+    <div class="a">CDN script tag added to every portal theme</div>
+    <div class="b">One UI Script record</div>
+    <div class="rh">Runtime dependency</div>
+    <div class="a">External CDN on each page load</div>
+    <div class="b">None — served by the instance</div>
+    <div class="rh">Coverage</div>
+    <div class="a">Only portals whose theme you edited</div>
+    <div class="b">Portal · Employee Center · classic UI</div>
+    <div class="rh">Payload</div>
+    <div class="a">≈16 KB gzipped</div>
+    <div class="b">5.3 KB gzipped</div>
+    <div class="rh">Wiring a field</div>
+    <div class="a">Init code per field, by hand</div>
+    <div class="b"><code style="font-size:12px">SNMask.apply('field', 'preset')</code></div>
+    <div class="rh">UI Policy re-render</div>
+    <div class="a">Mask silently detaches</div>
+    <div class="b">Re-attaches automatically</div>
+  </div>
+</section>
+
+<section id="install" class="wrap pad">
+  <div class="eyebrow">Install</div>
+  <h2>Two records. Done.</h2>
+  <div class="steps">
+    <div class="card step">
+      <div class="n">1</div>
+      <h3>Create the UI Script</h3>
+      <p>Name it <code style="font-size:12.5px;color:var(--ink)">snmask</code> — the loader fetches it at <code style="font-size:12.5px;color:var(--ink)">/snmask.jsdbx</code>. Global, all UI types. Paste the library source.</p>
+      <button type="button" class="btn-sm" id="copy-s1">Copy library</button>
+      <div class="pre">
+        <div>/*! SNMask v1.1.0 — MIT */</div>
+        <div>(function (root) { … })(window);</div>
+      </div>
+    </div>
+    <div class="card step">
+      <div class="n">2</div>
+      <h3>Add the Catalog Client Script</h3>
+      <p>Type <code style="font-size:12.5px;color:var(--ink)">onLoad</code>. The playground writes the whole script for you — loader included — as you test fields.</p>
+      <button type="button" class="btn-sm" id="copy-s2">Copy script</button>
+      <div class="pre">
+        <div>SNMask.applyAll({</div>
+        <div>    phone_number: <span style="color:var(--accent-ink)">'phone'</span>,</div>
+        <div>    amount:       <span style="color:var(--accent-ink)">'currency'</span></div>
+        <div>});</div>
+      </div>
+    </div>
+  </div>
+</section>
 
 <footer>
-  SNMask · MIT · Guilherme Batista da Silva —
-  a library replacement for the iMask.js + Service Portal theme approach.
+  <div class="wrap">
+    <div class="frow">
+      <span class="logo" aria-hidden="true"><i>S</i><i>N</i><i><span class="caret"></span></i></span>
+      <span style="font-family:var(--mono);font-size:12.5px;color:var(--muted)">SNMask v1.1.0 · MIT License</span>
+      <span style="margin-left:auto;font-size:13px;color:var(--muted)">Built by Guilherme Batista da Silva · GBS Consultoria</span>
+      <a href="#" data-repo target="_blank" rel="noopener" style="font-family:var(--mono);font-size:12.5px">github.com/guilhermebatista-gbs/snmask</a>
+    </div>
+    <p style="margin:10px 0 0;font-size:12.5px;color:var(--subtle)">A single-file replacement for the iMask.js + portal-theme approach.</p>
+  </div>
 </footer>
 
-</div>
+<script id="snmask-source" type="text/plain">/*!
+ * SNMask v1.1.0 - Zero-dependency input masking for ServiceNow
+ * Works in Service Portal, Employee Center and the classic platform UI.
+ * No CDN. No Service Portal theme change. No external library.
+ *
+ * Author: Guilherme Batista da Silva
+ * License: MIT
+ */
+(function (root) {
+    'use strict';
 
+    if (root.SNMask && root.SNMask.version) { return; }
+
+    /* ------------------------------------------------------------------ *
+     * Token definitions
+     * ------------------------------------------------------------------ */
+
+    var TOKENS = {
+        '0': { re: /[0-9]/ },                                        // any digit
+        'a': { re: /[A-Za-z]/ },                                     // any letter
+        'A': { re: /[A-Za-z]/, tr: function (c) { return c.toUpperCase(); } },
+        'z': { re: /[A-Za-z]/, tr: function (c) { return c.toLowerCase(); } },
+        '*': { re: /[A-Za-z0-9]/ },                                  // alphanumeric
+        'W': { re: /[A-Za-z0-9]/, tr: function (c) { return c.toUpperCase(); } },
+        'S': { re: /\S/ },                                           // any non-space
+        'K': { re: /[0-9Kk]/, tr: function (c) { return c.toUpperCase(); } } // digit or K (Chilean RUT check char)
+    };
+
+    /* ------------------------------------------------------------------ *
+     * Presets
+     * ------------------------------------------------------------------ */
+
+    var PRESETS = {
+        /* --- United States (region: us) -------------------------------- */
+        phone:        { pattern: '(000) 000-0000', region: 'us' },
+        phone_us:     { pattern: '(000) 000-0000', region: 'us' },
+        phone_intl:   { pattern: ['(000) 000-0000', '+0 (000) 000-0000'], region: 'us' },
+        ssn:          { pattern: '000-00-0000', region: 'us' },
+        ein:          { pattern: '00-0000000', region: 'us' },
+        zip:          { pattern: '00000', region: 'us' },
+        zip4:         { pattern: ['00000', '00000-0000'], region: 'us' },
+        credit_card:  { pattern: '0000 0000 0000 0000', region: 'us' },
+        date:         { pattern: '00/00/0000', sanitize: 'date_mdy', region: 'us' },
+        date_us:      { pattern: '00/00/0000', sanitize: 'date_mdy', region: 'us' },
+        date_iso:     { pattern: '0000-00-00', sanitize: 'date_ymd', region: 'generic' },
+        time:         { pattern: '00:00', sanitize: 'time_hm', region: 'generic' },
+        time_sec:     { pattern: '00:00:00', sanitize: 'time_hms', region: 'generic' },
+        currency:     { type: 'number', prefix: '$ ', scale: 2, thousands: ',', radix: '.', region: 'us' },
+        currency_usd: { type: 'number', prefix: '$ ', scale: 2, thousands: ',', radix: '.', region: 'us' },
+        percent:      { type: 'number', suffix: ' %', scale: 2, thousands: ',', radix: '.', max: 100, region: 'generic' },
+        integer:      { type: 'number', scale: 0, thousands: ',', region: 'generic' },
+        decimal:      { type: 'number', scale: 2, thousands: ',', radix: '.', region: 'generic' },
+        ip:           { type: 'ip', region: 'generic' },
+        license_plate:{ pattern: 'AAA-0000', region: 'us' },
+        serial:       { pattern: 'AAA-0000', region: 'generic' },
+
+        /* --- European Union (region: eu) --------------------------------
+           IBAN per SWIFT IBAN Registry (ISO 13616): lengths and letter/digit
+           positions differ per country, so per-country presets + a generic. */
+        iban:         { pattern: 'AA00 WWWW WWWW WWWW WWWW WWWW WWWW WWWW WW', region: 'eu' },
+        iban_de:      { pattern: 'DE00 0000 0000 0000 0000 00', region: 'eu' },
+        iban_fr:      { pattern: 'FR00 0000 0000 00WW WWWW WWWW W00', region: 'eu' },
+        iban_es:      { pattern: 'E\\S00 0000 0000 0000 0000 0000', region: 'eu' }, // \S escapes the literal S (S alone is a token)
+        iban_it:      { pattern: 'IT00 A000 0000 000W WWWW WWWW WWWW', region: 'eu' },
+        iban_nl:      { pattern: 'NL00 AAAA 0000 0000 00', region: 'eu' },
+        iban_pt:      { pattern: 'PT00 0000 0000 0000 0000 0000 0', region: 'eu' },
+        /* VAT structures per EC/VIES */
+        vat_de:       { pattern: 'DE000000000', region: 'eu' },
+        vat_fr:       { pattern: 'FRWW000000000', region: 'eu' },
+        vat_es:       { pattern: 'E\\SW0000000W', region: 'eu' },
+        vat_it:       { pattern: 'IT00000000000', region: 'eu' },
+        vat_nl:       { pattern: 'NL000000000B00', region: 'eu' },
+        vat_pt:       { pattern: 'PT000000000', region: 'eu' },
+        vat_pl:       { pattern: 'PL0000000000', region: 'eu' },
+        postal_de:    { pattern: '00000', region: 'eu' },
+        postal_fr:    { pattern: '00000', region: 'eu' },
+        postal_it:    { pattern: '00000', region: 'eu' },
+        postal_es:    { pattern: '00000', region: 'eu' },
+        postal_nl:    { pattern: '0000 AA', region: 'eu' },
+        postal_pt:    { pattern: '0000-000', region: 'eu' },
+        postal_pl:    { pattern: '00-000', region: 'eu' },
+        eircode:      { pattern: 'AWW WWWW', region: 'eu' },
+        phone_fr:     { pattern: '00 00 00 00 00', region: 'eu' },
+        phone_es:     { pattern: '000 000 000', region: 'eu' },
+        phone_pt:     { pattern: '000 000 000', region: 'eu' },
+        /* German subscriber numbers are variable length (BNetzA) - no honest
+           fixed mask exists. Use phone_e164 (ITU-T E.164, up to 15 digits). */
+        phone_e164:   { pattern: '+000000000000000', region: 'eu' },
+        date_eu:      { pattern: '00/00/0000', sanitize: 'date_dmy', region: 'eu' },
+        date_de:      { pattern: '00.00.0000', sanitize: 'date_dmy', region: 'eu' },
+        /* Majority euro-zone locale style "1.234,56 EUR-sign"; IE/MT put the
+           sign before the amount - override with definePreset if needed. */
+        currency_eur: { type: 'number', suffix: ' €', scale: 2, thousands: '.', radix: ',', region: 'eu' },
+
+        /* --- Latin America (region: latam) ----------------------------- */
+        /* Brazil. CNPJ is ALPHANUMERIC since July 2026 (Receita Federal):
+           positions 1-12 accept letters and digits, check digits stay numeric.
+           One mask covers old numeric and new alphanumeric CNPJs, because
+           digits are a subset of the W token. */
+        cpf:          { pattern: '000.000.000-00', region: 'latam' },
+        cnpj:         { pattern: 'WW.WWW.WWW/WWWW-00', region: 'latam' },
+        cpf_cnpj:     { pattern: ['000.000.000-00', 'WW.WWW.WWW/WWWW-00'], region: 'latam' },
+        cep:          { pattern: '00000-000', region: 'latam' },
+        phone_br:     { pattern: ['(00) 0000-0000', '(00) 00000-0000'], region: 'latam' },
+        date_br:      { pattern: '00/00/0000', sanitize: 'date_dmy', region: 'latam' },
+        currency_brl: { type: 'number', prefix: 'R$ ', scale: 2, thousands: '.', radix: ',', region: 'latam' },
+        placa:        { pattern: ['AAA-0000', 'AAA0A00'], region: 'latam' },
+        /* Mexico */
+        rfc:          { pattern: ['AAA000000WWW', 'AAAA000000WWW'], region: 'latam' },
+        curp:         { pattern: 'AAAA000000AAAAAAW0', region: 'latam' },
+        cp_mx:        { pattern: '00000', region: 'latam' },
+        phone_mx:     { pattern: '00 0000 0000', region: 'latam' },
+        currency_mxn: { type: 'number', prefix: '$ ', scale: 2, thousands: ',', radix: '.', region: 'latam' },
+        /* Argentina */
+        cuit:         { pattern: '00-00000000-0', region: 'latam' },
+        dni_ar:       { pattern: ['0.000.000', '00.000.000'], region: 'latam' },
+        currency_ars: { type: 'number', prefix: '$ ', scale: 2, thousands: '.', radix: ',', region: 'latam' },
+        /* Chile - check char accepts digit or K (token K) */
+        rut:          { pattern: ['0.000.000-K', '00.000.000-K'], region: 'latam' },
+        /* Colombia */
+        nit_co:       { pattern: '000.000.000-0', region: 'latam' },
+        /* Peru */
+        ruc_pe:       { pattern: '00000000000', region: 'latam' },
+        dni_pe:       { pattern: '00000000', region: 'latam' }
+    };
+
+    /* ------------------------------------------------------------------ *
+     * Pattern parsing / formatting
+     * ------------------------------------------------------------------ */
+
+    var parseCache = {};
+
+    function parsePattern(pattern) {
+        if (parseCache[pattern]) { return parseCache[pattern]; }
+        var out = [], i = 0, ch;
+        while (i < pattern.length) {
+            ch = pattern.charAt(i);
+            if (ch === '\\' && i + 1 < pattern.length) {
+                out.push({ lit: pattern.charAt(i + 1) });
+                i += 2;
+                continue;
+            }
+            if (TOKENS[ch]) { out.push({ tok: ch }); }
+            else { out.push({ lit: ch }); }
+            i++;
+        }
+        parseCache[pattern] = out;
+        return out;
+    }
+
+    function capacity(parsed) {
+        var n = 0;
+        for (var i = 0; i < parsed.length; i++) { if (parsed[i].tok) { n++; } }
+        return n;
+    }
+
+    /* Regex matching every character that can be *typed into* a pattern. */
+    function keepFlags(parsed, f) {
+        f = f || { d: false, l: false, k: false, any: false };
+        for (var i = 0; i < parsed.length; i++) {
+            var t = parsed[i].tok;
+            if (!t) { continue; }
+            if (t === '0') { f.d = true; }
+            else if (t === 'a' || t === 'A' || t === 'z') { f.l = true; }
+            else if (t === '*' || t === 'W') { f.d = true; f.l = true; }
+            else if (t === 'K') { f.d = true; f.k = true; }
+            else if (t === 'S') { f.any = true; }
+        }
+        return f;
+    }
+
+    function flagsToRegex(f) {
+        if (f.any) { return /\S/; }
+        var cls = '';
+        if (f.d) { cls += '0-9'; }
+        if (f.l) { cls += 'A-Za-z'; }
+        else if (f.k) { cls += 'Kk'; }
+        if (!cls) { cls = '0-9'; }
+        return new RegExp('[' + cls + ']');
+    }
+
+    function keepRegex(parsed) {
+        return flagsToRegex(keepFlags(parsed));
+    }
+
+    /* Union of accepted characters across every pattern of a dynamic mask. */
+    function keepRegexUnion(patterns) {
+        var f = null;
+        for (var i = 0; i < patterns.length; i++) {
+            f = keepFlags(parsePattern(patterns[i]), f);
+        }
+        return flagsToRegex(f || { d: true });
+    }
+
+    /* Leading literals ("+1 ", "R$ ") must be stripped before extraction,
+       otherwise a literal digit would be mistaken for user input. */
+    function leadingLiterals(parsed) {
+        var s = '';
+        for (var i = 0; i < parsed.length; i++) {
+            if (parsed[i].lit === undefined) { break; }
+            s += parsed[i].lit;
+        }
+        return s;
+    }
+
+    function extract(value, parsed, placeholderChar, re) {
+        var lead = leadingLiterals(parsed);
+        if (lead && value.slice(0, lead.length).toUpperCase() === lead.toUpperCase()) {
+            value = value.slice(lead.length);
+        }
+        re = re || keepRegex(parsed);
+        var out = '', c;
+        for (var i = 0; i < value.length; i++) {
+            c = value.charAt(i);
+            if (placeholderChar && c === placeholderChar) { continue; }
+            if (re.test(c)) { out += c; }
+        }
+        return out;
+    }
+
+    function build(raw, parsed, opts) {
+        var lazy = opts.lazy !== false;
+        if (!raw.length && lazy) { return { out: '', used: '' }; }
+        var out = '', used = '', ri = 0, i, p, t, c;
+        for (i = 0; i < parsed.length; i++) {
+            p = parsed[i];
+            if (p.lit !== undefined) {
+                out += p.lit;
+                continue;
+            }
+            t = TOKENS[p.tok];
+            if (ri >= raw.length) {
+                if (lazy) { break; }
+                out += opts.placeholderChar || '_';
+                continue;
+            }
+            c = raw.charAt(ri++);
+            if (!t.re.test(c)) { i--; continue; }   // char invalid here -> drop it
+            c = t.tr ? t.tr(c) : c;
+            out += c;
+            used += c;
+        }
+        return { out: out, used: used };
+    }
+
+    /* Remove dangling literals left over after a deletion ("123-" -> "123"). */
+    function trimTrailing(str, re) {
+        while (str.length && !re.test(str.charAt(str.length - 1))) {
+            str = str.slice(0, str.length - 1);
+        }
+        return str;
+    }
+
+    /* ------------------------------------------------------------------ *
+     * Sanitizers (auto-fix out-of-range values as the user types)
+     * ------------------------------------------------------------------ */
+
+    function clampBlock(raw, start, len, min, max) {
+        if (raw.length <= start) { return raw; }
+        var block = raw.substr(start, len);
+        if (block.length === 1) {
+            // First digit: if it can never lead to a valid value, prefix a zero.
+            var maxFirst = Math.floor(max / Math.pow(10, len - 1));
+            if (parseInt(block, 10) > maxFirst) {
+                return raw.slice(0, start) + '0' + raw.slice(start);
+            }
+            return raw;
+        }
+        if (block.length < len) { return raw; }
+        var n = parseInt(block, 10);
+        if (n > max) { block = String(max); }
+        if (n < min) { block = pad(String(min), len); }
+        return raw.slice(0, start) + block + raw.slice(start + len);
+    }
+
+    function pad(s, n) { while (s.length < n) { s = '0' + s; } return s; }
+
+    var SANITIZERS = {
+        date_mdy: function (raw) {
+            raw = clampBlock(raw, 0, 2, 1, 12);
+            raw = clampBlock(raw, 2, 2, 1, 31);
+            return raw.slice(0, 8);
+        },
+        date_dmy: function (raw) {
+            raw = clampBlock(raw, 0, 2, 1, 31);
+            raw = clampBlock(raw, 2, 2, 1, 12);
+            return raw.slice(0, 8);
+        },
+        date_ymd: function (raw) {
+            raw = clampBlock(raw, 4, 2, 1, 12);
+            raw = clampBlock(raw, 6, 2, 1, 31);
+            return raw.slice(0, 8);
+        },
+        time_hm: function (raw) {
+            raw = clampBlock(raw, 0, 2, 0, 23);
+            raw = clampBlock(raw, 2, 2, 0, 59);
+            return raw.slice(0, 4);
+        },
+        time_hms: function (raw) {
+            raw = clampBlock(raw, 0, 2, 0, 23);
+            raw = clampBlock(raw, 2, 2, 0, 59);
+            raw = clampBlock(raw, 4, 2, 0, 59);
+            return raw.slice(0, 6);
+        }
+    };
+
+    /* ------------------------------------------------------------------ *
+     * Number / currency formatter (cents-first typing)
+     * ------------------------------------------------------------------ */
+
+    function formatNumber(digits, o) {
+        if (!digits.length) { return ''; }
+        digits = digits.replace(/\D/g, '').slice(0, 15);
+        if (!digits.length) { return ''; }
+        var scale = o.scale === undefined ? 2 : o.scale;
+        var thousands = o.thousands === undefined ? ',' : o.thousands;
+        var radix = o.radix === undefined ? '.' : o.radix;
+        var intPart, frac = '';
+        if (scale > 0) {
+            digits = pad(digits, scale + 1);
+            intPart = digits.slice(0, digits.length - scale);
+            frac = digits.slice(digits.length - scale);
+        } else {
+            intPart = digits;
+        }
+        intPart = intPart.replace(/^0+(?=\d)/, '');
+        if (o.max !== undefined) {
+            var val = parseFloat(intPart + '.' + (frac || '0'));
+            if (val > o.max) {
+                var s = o.max.toFixed(scale).replace('.', '');
+                return formatNumber(s, { scale: scale, thousands: thousands, radix: radix, prefix: o.prefix, suffix: o.suffix });
+            }
+        }
+        if (thousands) {
+            intPart = intPart.replace(/\B(?=(\d{3})+(?!\d))/g, thousands);
+        }
+        return (o.prefix || '') + intPart + (scale > 0 ? radix + frac : '') + (o.suffix || '');
+    }
+
+    /* ------------------------------------------------------------------ *
+     * IP formatter
+     * ------------------------------------------------------------------ */
+
+    function formatIp(value, inserting) {
+        var s = value.replace(/[^0-9.]/g, '');
+        var groups = [], cur = '', i, c, t;
+        for (i = 0; i < s.length; i++) {
+            c = s.charAt(i);
+            if (groups.length >= 4) { break; }
+            if (c === '.') {
+                if (cur !== '') { groups.push(cur); cur = ''; }
+                continue;
+            }
+            t = cur + c;
+            if (cur !== '' && parseInt(t, 10) > 255) { groups.push(cur); cur = c; }
+            else { cur = t; }
+            if (cur.length === 3 && groups.length < 4) { groups.push(cur); cur = ''; }
+        }
+        var arr = groups.slice(0, 4);
+        if (cur !== '' && arr.length < 4) { arr.push(cur); }
+        var out = arr.join('.');
+        if (inserting && cur === '' && arr.length > 0 && arr.length < 4) { out += '.'; }
+        return out;
+    }
+
+    /* ------------------------------------------------------------------ *
+     * Pure formatting entry point (also used by the test suite)
+     * ------------------------------------------------------------------ */
+
+    function normalize(mask) {
+        if (mask === undefined || mask === null) { return { pattern: '' }; }
+        if (typeof mask === 'string') {
+            return PRESETS[mask] ? clone(PRESETS[mask]) : { pattern: mask };
+        }
+        if (isArray(mask)) { return { pattern: mask.slice() }; }
+        var cfg = clone(mask);
+        if (typeof cfg.mask === 'string' && PRESETS[cfg.mask]) {
+            var base = clone(PRESETS[cfg.mask]);
+            for (var k in cfg) { if (has(cfg, k) && k !== 'mask') { base[k] = cfg[k]; } }
+            return base;
+        }
+        if (cfg.mask !== undefined && cfg.pattern === undefined) {
+            cfg.pattern = cfg.mask;
+        }
+        return cfg;
+    }
+
+    /* True when every char of the capacity-slice of `raw` is accepted, in
+       order, by the pattern. Distinguishes e.g. an alphanumeric CNPJ from a
+       numeric CPF even when the length alone is ambiguous. */
+    function consumesAll(raw, pattern) {
+        var parsed = parsePattern(pattern);
+        var slice = raw.slice(0, capacity(parsed));
+        return build(slice, parsed, { lazy: true }).used.length === slice.length;
+    }
+
+    function pickPattern(patterns, raw) {
+        var i, p;
+        // 1st pass: shortest pattern that FITS the input and ACCEPTS every char
+        for (i = 0; i < patterns.length; i++) {
+            p = patterns[i];
+            if (raw.length <= capacity(parsePattern(p)) && consumesAll(raw, p)) { return p; }
+        }
+        // 2nd pass (input overflows every pattern): first content-compatible one
+        for (i = 0; i < patterns.length; i++) {
+            if (consumesAll(raw, patterns[i])) { return patterns[i]; }
+        }
+        return patterns[patterns.length - 1];
+    }
+
+    /**
+     * format(value, mask, options) -> { value: masked, raw: unmasked, complete: bool }
+     */
+    function format(value, mask, options) {
+        var cfg = normalize(mask);
+        var opts = merge({ lazy: true, placeholderChar: '_' }, cfg, options || {});
+        value = value === null || value === undefined ? '' : String(value);
+
+        if (cfg.type === 'number') {
+            var digits = value.replace(/\D/g, '');
+            if (opts.prefix) {
+                // a numeric prefix like "R$ " has no digits, safe; guard anyway
+                var pd = String(opts.prefix).replace(/\D/g, '');
+                if (pd && value.indexOf(opts.prefix) === 0) { digits = digits.slice(pd.length); }
+            }
+            var nv = formatNumber(digits, opts);
+            return { value: nv, raw: digits, complete: !!digits.length };
+        }
+
+        if (cfg.type === 'ip') {
+            var iv = formatIp(value, opts.inserting !== false);
+            return { value: iv, raw: iv, complete: /^(\d{1,3}\.){3}\d{1,3}$/.test(iv) };
+        }
+
+        var patterns = isArray(opts.pattern) ? opts.pattern : [opts.pattern];
+        var sorted = patterns.slice().sort(function (a, b) {
+            return capacity(parsePattern(a)) - capacity(parsePattern(b));
+        });
+        var probe = parsePattern(sorted[sorted.length - 1]);
+        var raw = extract(value, probe, opts.placeholderChar, keepRegexUnion(sorted));
+        var pattern = pickPattern(sorted, raw);
+        var parsed = parsePattern(pattern);
+
+        raw = raw.slice(0, capacity(parsed));
+        if (opts.sanitize) {
+            var fn = typeof opts.sanitize === 'function' ? opts.sanitize : SANITIZERS[opts.sanitize];
+            if (fn) { raw = fn(raw); }
+        }
+        var built = build(raw, parsed, opts);
+        var masked = built.out;
+        if (opts.lazy !== false && opts.inserting === false) {
+            masked = trimTrailing(masked, keepRegex(parsed));
+        }
+        return {
+            value: masked,
+            raw: built.used,
+            complete: raw.length === capacity(parsed),
+            pattern: pattern
+        };
+    }
+
+    /* ------------------------------------------------------------------ *
+     * Small helpers
+     * ------------------------------------------------------------------ */
+
+    function isArray(v) { return Object.prototype.toString.call(v) === '[object Array]'; }
+    function has(o, k) { return Object.prototype.hasOwnProperty.call(o, k); }
+    function clone(o) { var r = {}, k; for (k in o) { if (has(o, k)) { r[k] = o[k]; } } return r; }
+    function merge() {
+        var r = {}, i, k, s;
+        for (i = 0; i < arguments.length; i++) {
+            s = arguments[i]; if (!s) { continue; }
+            for (k in s) { if (has(s, k)) { r[k] = s[k]; } }
+        }
+        return r;
+    }
+    function log() {
+        if (!API.debug || typeof console === 'undefined') { return; }
+        try { console.log.apply(console, ['[SNMask]'].concat([].slice.call(arguments))); } catch (e) {}
+    }
+
+    /* ------------------------------------------------------------------ *
+     * DOM layer
+     * ------------------------------------------------------------------ */
+
+    function docs() {
+        var list = [];
+        function add(d) { if (d && list.indexOf(d) === -1) { list.push(d); } }
+        try { add(root.document); } catch (e) {}
+        try { add(root.top.document); } catch (e) {}
+        try { add(root.parent.document); } catch (e) {}
+        return list;
+    }
+
+    var ID_PATTERNS = [
+        'sp_formfield_{n}',     // Service Portal / Employee Center catalog variable
+        '{n}',                  // plain id
+        'ni.{n}',               // classic platform form field
+        'sys_original.{n}',
+        'IO:{n}'                // catalog variable by sys_id in classic UI
+    ];
+
+    function findElement(name) {
+        if (!name) { return null; }
+        if (typeof name === 'object' && name.nodeType === 1) { return name; }
+        if (typeof name === 'object' && name.length && name[0] && name[0].nodeType === 1) { return name[0]; }
+        var ds = docs(), i, j, el, id;
+        for (i = 0; i < ds.length; i++) {
+            for (j = 0; j < ID_PATTERNS.length; j++) {
+                id = ID_PATTERNS[j].replace('{n}', name);
+                el = ds[i].getElementById(id);
+                if (el && isMaskable(el)) { return el; }
+            }
+            try {
+                el = ds[i].querySelector('[id$="' + cssEscape(name) + '"][data-type], input[name="' + cssEscape(name) + '"]');
+                if (el && isMaskable(el)) { return el; }
+            } catch (e) {}
+        }
+        return null;
+    }
+
+    function cssEscape(s) { return String(s).replace(/["\\]/g, '\\$&'); }
+
+    function isMaskable(el) {
+        if (!el || !el.tagName) { return false; }
+        var tag = el.tagName.toLowerCase();
+        if (tag === 'textarea') { return true; }
+        if (tag !== 'input') {
+            var inner = el.querySelector && el.querySelector('input');
+            return !!inner;
+        }
+        var t = (el.type || 'text').toLowerCase();
+        return t === 'text' || t === 'tel' || t === 'search' || t === 'url' || t === 'password' || t === 'number';
+    }
+
+    function realInput(el) {
+        if (el && el.tagName && el.tagName.toLowerCase() !== 'input' && el.tagName.toLowerCase() !== 'textarea') {
+            return el.querySelector('input') || el;
+        }
+        return el;
+    }
+
+    function fire(el, type) {
+        var ev;
+        try {
+            ev = new Event(type, { bubbles: true, cancelable: false });
+        } catch (e) {
+            ev = el.ownerDocument.createEvent('HTMLEvents');
+            ev.initEvent(type, true, false);
+        }
+        el.dispatchEvent(ev);
+    }
+
+    function caretSig(str, re, upto) {
+        var n = 0;
+        for (var i = 0; i < upto && i < str.length; i++) { if (re.test(str.charAt(i))) { n++; } }
+        return n;
+    }
+
+    function caretFor(str, re, n) {
+        if (n <= 0) {
+            for (var k = 0; k < str.length; k++) { if (re.test(str.charAt(k))) { return k; } }
+            return str.length;
+        }
+        var c = 0;
+        for (var i = 0; i < str.length; i++) {
+            if (re.test(str.charAt(i))) { c++; if (c === n) { return i + 1; } }
+        }
+        return str.length;
+    }
+
+    /* ------------------------------------------------------------------ *
+     * Mask instance
+     * ------------------------------------------------------------------ */
+
+    function Mask(el, mask, options) {
+        this.el = realInput(el);
+        this.cfg = normalize(mask);
+        this.opts = merge({ lazy: true, placeholderChar: '_' }, this.cfg, options || {});
+        this.mask = mask;
+        this._prev = this.el.value || '';
+        this._busy = false;
+        this.raw = '';
+        this._bind();
+        this.refresh(false);
+    }
+
+    Mask.prototype._sigRe = function () {
+        if (this.cfg.type === 'number' || this.cfg.type === 'ip') { return /[0-9]/; }
+        var pats = isArray(this.opts.pattern) ? this.opts.pattern : [this.opts.pattern];
+        return keepRegexUnion(pats);
+    };
+
+    Mask.prototype._bind = function () {
+        var self = this;
+        this._onInput = function () { self._handle(true); };
+        this._onBlur = function () { self._handle(false, true); };
+        this._onKeyDown = function (e) { self._keydown(e); };
+        this._onFocus = function () {
+            if (self.opts.lazy === false && !self.el.value) {
+                self._apply('', true);
+            }
+        };
+        this.el.addEventListener('input', this._onInput, false);
+        this.el.addEventListener('blur', this._onBlur, false);
+        this.el.addEventListener('keydown', this._onKeyDown, false);
+        this.el.addEventListener('focus', this._onFocus, false);
+    };
+
+    Mask.prototype._keydown = function (e) {
+        if (this.opts.lazy === false) { return; }
+        var key = e.key || (e.keyCode === 8 ? 'Backspace' : '');
+        if (key !== 'Backspace') { return; }
+        var el = this.el;
+        if (el.selectionStart === null || el.selectionStart !== el.selectionEnd) { return; }
+        var re = this._sigRe(), pos = el.selectionStart;
+        var scan = pos;
+        while (scan > 0 && !re.test(el.value.charAt(scan - 1))) { scan--; }
+        if (scan === pos || scan === 0) { return; }
+        e.preventDefault();
+        var v = el.value.slice(0, scan - 1) + el.value.slice(pos);
+        el.value = v;
+        try { el.setSelectionRange(scan - 1, scan - 1); } catch (err) {}
+        this._handle(false);
+    };
+
+    Mask.prototype._handle = function (fromInput, isBlur) {
+        if (this._busy) { return; }
+        var el = this.el;
+        var value = el.value || '';
+        var inserting = value.length > (this._prev || '').length;
+        var caret = typeof el.selectionStart === 'number' ? el.selectionStart : value.length;
+        var re = this._sigRe();
+        var sig = caretSig(value, re, caret);
+
+        var res = format(value, this.mask, merge(this.opts, { inserting: inserting }));
+        if (isBlur && this.opts.lazy !== false) {
+            res.value = trimTrailing(res.value, re);
+        }
+        this.raw = res.raw;
+        this.complete = res.complete;
+
+        if (res.value === value) {
+            // Nothing to rewrite, but the value still changed for the caller.
+            this._prev = value;
+            this._notify(value);
+            return;
+        }
+
+        var newCaret;
+        if (caret >= value.length && this.cfg.type !== 'number') {
+            // Typing at the end of the field - the overwhelmingly common case.
+            // Keep the caret at the end so separators the mask just emitted
+            // ("192.168." , "(555) ") never trap it.
+            newCaret = res.value.length;
+        } else if (this.cfg.type === 'number') {
+            // Currency/number fields are typed cents-first: the caret always
+            // belongs at the end of the number, just before any suffix.
+            var suffixLen = this.opts.suffix ? String(this.opts.suffix).length : 0;
+            newCaret = Math.max(0, res.value.length - suffixLen);
+        } else {
+            newCaret = caretFor(res.value, re, sig);
+        }
+        this._apply(res.value, false, newCaret);
+    };
+
+    Mask.prototype._apply = function (value, isPlaceholder, caret) {
+        var el = this.el;
+        this._busy = true;
+        el.value = value;
+        if (caret === undefined) { caret = value.length; }
+        try { el.setSelectionRange(caret, caret); } catch (e) {}
+        fire(el, 'input');
+        fire(el, 'change');
+        this._busy = false;
+        this._prev = value;
+        this._notify(value);
+    };
+
+    Mask.prototype._notify = function (value) {
+        if (typeof this.opts.onAccept === 'function') {
+            try { this.opts.onAccept(value, this.raw, this); } catch (e) { log('onAccept error', e); }
+        }
+        if (this.complete && typeof this.opts.onComplete === 'function') {
+            try { this.opts.onComplete(value, this.raw, this); } catch (e) { log('onComplete error', e); }
+        }
+    };
+
+    /** Re-format whatever is currently in the field (e.g. a prefilled value). */
+    Mask.prototype.refresh = function (dispatch) {
+        var el = this.el;
+        if (!el.value) {
+            if (this.opts.lazy === false && this.opts.showPlaceholderOnLoad) {
+                this._apply(format('', this.mask, merge(this.opts, { lazy: false })).value);
+            }
+            return this;
+        }
+        var res = format(el.value, this.mask, merge(this.opts, { inserting: false }));
+        this.raw = res.raw;
+        this.complete = res.complete;
+        if (res.value !== el.value) {
+            if (dispatch === false) {
+                this._busy = true; el.value = res.value; this._busy = false; this._prev = res.value;
+            } else {
+                this._apply(res.value);
+            }
+        } else {
+            this._prev = el.value;
+        }
+        return this;
+    };
+
+    Mask.prototype.value = function () { return this.el.value; };
+    Mask.prototype.unmasked = function () { return this.raw; };
+
+    Mask.prototype.destroy = function () {
+        this.el.removeEventListener('input', this._onInput, false);
+        this.el.removeEventListener('blur', this._onBlur, false);
+        this.el.removeEventListener('keydown', this._onKeyDown, false);
+        this.el.removeEventListener('focus', this._onFocus, false);
+        if (this.el.snmask === this) { try { delete this.el.snmask; } catch (e) { this.el.snmask = null; } }
+        this._dead = true;
+        return this;
+    };
+
+    /* ------------------------------------------------------------------ *
+     * Public API
+     * ------------------------------------------------------------------ */
+
+    var registry = {};
+
+    function waitFor(name, timeout, cb) {
+        var el = findElement(name);
+        if (el) { return cb(el); }
+        var started = new Date().getTime();
+        var t = setInterval(function () {
+            var e2 = findElement(name);
+            if (e2) { clearInterval(t); cb(e2); return; }
+            if (new Date().getTime() - started > timeout) {
+                clearInterval(t);
+                log('element not found:', name);
+                cb(null);
+            }
+        }, 40);
+    }
+
+    var API = {
+        version: '1.1.0',
+        debug: false,
+        presets: PRESETS,
+        tokens: TOKENS,
+
+        /**
+         * SNMask.apply('phone_number', 'phone')
+         * SNMask.apply('serial', 'AAA-0000', { lazy: false })
+         * SNMask.apply(g_form.getControl('u_phone'), 'phone')
+         */
+        apply: function (target, mask, options) {
+            options = options || {};
+            var key = typeof target === 'string' ? target : (target && target.id) || ('el_' + Math.random());
+            var timeout = options.timeout === undefined ? 10000 : options.timeout;
+
+            if (registry[key] && !registry[key]._dead) { registry[key].destroy(); }
+
+            var handle = {
+                _pending: true,
+                key: key,
+                mask: null,
+                unmasked: function () { return this.mask ? this.mask.unmasked() : ''; },
+                value: function () { return this.mask ? this.mask.value() : ''; },
+                destroy: function () { this._dead = true; if (this.mask) { this.mask.destroy(); } if (this._watch) { clearInterval(this._watch); } }
+            };
+            registry[key] = handle;
+
+            waitFor(target, timeout, function (el) {
+                if (!el || handle._dead) { return; }
+                handle.mask = new Mask(el, mask, options);
+                handle._pending = false;
+                el.snmask = handle.mask;
+                log('applied', key, mask);
+
+                // Service Portal can re-render a variable (e.g. UI Policy toggling
+                // visibility). Re-attach when the element we masked leaves the DOM.
+                if (options.watch !== false && typeof target === 'string') {
+                    handle._watch = setInterval(function () {
+                        if (handle._dead) { clearInterval(handle._watch); return; }
+                        var d = handle.mask.el.ownerDocument;
+                        if (!d.body.contains(handle.mask.el)) {
+                            var again = findElement(target);
+                            if (again) {
+                                handle.mask.destroy();
+                                handle.mask = new Mask(again, mask, options);
+                                again.snmask = handle.mask;
+                                log('re-attached', key);
+                            }
+                        }
+                    }, 750);
+                }
+            });
+
+            return handle;
+        },
+
+        /**
+         * SNMask.applyAll({ phone_number: 'phone', ssn: 'ssn', amount: 'currency' })
+         */
+        applyAll: function (map, options) {
+            var out = {}, k;
+            for (k in map) { if (has(map, k)) { out[k] = API.apply(k, map[k], options); } }
+            return out;
+        },
+
+        /** Unmasked (raw) value of a masked field. */
+        raw: function (name) {
+            var h = registry[name];
+            if (h) { return h.unmasked(); }
+            var el = findElement(name);
+            return el ? String(el.value || '').replace(/[^A-Za-z0-9]/g, '') : '';
+        },
+
+        /** Current masked value. */
+        value: function (name) {
+            var h = registry[name];
+            if (h) { return h.value(); }
+            var el = findElement(name);
+            return el ? el.value : '';
+        },
+
+        get: function (name) { return registry[name]; },
+
+        destroy: function (name) {
+            if (name === undefined) {
+                for (var k in registry) { if (has(registry, k)) { registry[k].destroy(); } }
+                registry = {};
+                return;
+            }
+            if (registry[name]) { registry[name].destroy(); delete registry[name]; }
+        },
+
+        definePreset: function (name, def) { PRESETS[name] = def; return API; },
+
+        /** Pure formatting helper - no DOM involved. Handy in onSubmit / tests. */
+        format: function (value, mask, options) { return format(value, mask, options).value; },
+        unmask: function (value, mask, options) { return format(value, mask, options).raw; },
+        test: format,
+
+        /** true when every slot of the mask is filled. */
+        isComplete: function (name) {
+            var h = registry[name];
+            return !!(h && h.mask && h.mask.complete);
+        },
+
+        findElement: findElement
+    };
+
+    root.SNMask = API;
+    try { if (root.top && root.top !== root && !root.top.SNMask) { root.top.SNMask = API; } } catch (e) {}
+    if (typeof module === 'object' && module.exports) { module.exports = API; }
+
+})(typeof window !== 'undefined' ? window : this);
+</script>
 <script>/*!
  * SNMask v1.1.0 - Zero-dependency input masking for ServiceNow
  * Works in Service Portal, Employee Center and the classic platform UI.
@@ -641,7 +1802,7 @@
         return null;
     }
 
-    function cssEscape(s) { return String(s).replace(/["\\]/g, '\\/*__SNMASK__*/'); }
+    function cssEscape(s) { return String(s).replace(/["\\]/g, '\\$&'); }
 
     function isMaskable(el) {
         if (!el || !el.tagName) { return false; }
@@ -981,159 +2142,423 @@
 
 })(typeof window !== 'undefined' ? window : this);
 </script>
-<script>
+<script>/* SNMask landing — behaviour, dependency-free.
+   Mirrors the original design component logic without React/dc-runtime. */
 (function () {
-  var GROUPS = {
-    'grid-eu': [
-      ['IBAN — Germany',       'iban_de',       'iban_de'],
-      ['IBAN — France',        'iban_fr',       'iban_fr'],
-      ['IBAN — Netherlands',   'iban_nl',       'iban_nl'],
-      ['IBAN — Spain',         'iban_es',       'iban_es'],
-      ['IBAN — Italy',         'iban_it',       'iban_it'],
-      ['VAT — Germany',        'vat_de',        'vat_de'],
-      ['VAT — Netherlands',    'vat_nl',        'vat_nl'],
-      ['VAT — France',         'vat_fr',        'vat_fr'],
-      ['Postal — Netherlands', 'postal_nl',     'postal_nl'],
-      ['Postal — Portugal',    'postal_pt',     'postal_pt'],
-      ['Postal — Poland',      'postal_pl',     'postal_pl'],
-      ['Eircode — Ireland',    'eircode',       'eircode'],
-      ['Phone — France',       'phone_fr',      'phone_fr'],
-      ['Phone — Spain',        'phone_es',      'phone_es'],
-      ['Phone — E.164',        'phone_e164',    'phone_e164'],
-      ['Date (dd/mm/yyyy)',    'date_eu',       'date_eu'],
-      ['Date — Germany',       'date_de',       'date_de'],
-      ['Currency (EUR)',       'valor_eur',     'currency_eur']
-    ],
-    'grid-us': [
-      ['Phone',              'phone_number',  'phone'],
-      ['Phone (intl)',       'phone_intl_f',  'phone_intl'],
-      ['SSN',                'ssn',           'ssn'],
-      ['EIN',                'ein',           'ein'],
-      ['ZIP / ZIP+4',        'zip_code',      'zip4'],
-      ['Credit card',        'credit_card',   'credit_card'],
-      ['Date (mm/dd/yyyy)',  'start_date',    'date_us'],
-      ['Time',               'start_time',    'time'],
-      ['IP address',         'ip_address',    'ip'],
-      ['License plate',      'plate',         'license_plate'],
-      ['Currency (USD)',     'amount',        'currency'],
-      ['Percent',            'pct',           'percent'],
-      ['Integer',            'qty',           'integer'],
-      ['Decimal',            'dec',           'decimal']
-    ],
-    'grid-latam': [
-      ['CPF — Brazil',            'cpf',        'cpf'],
-      ['CNPJ — Brazil (alfanumérico 2026)', 'cnpj', 'cnpj'],
-      ['CPF ou CNPJ — Brazil',    'doc',        'cpf_cnpj'],
-      ['CEP — Brazil',            'cep',        'cep'],
-      ['Telefone — Brazil',       'tel_br',     'phone_br'],
-      ['Moeda (BRL)',             'valor',      'currency_brl'],
-      ['Placa Mercosul — Brazil', 'placa_br',   'placa'],
-      ['RFC — Mexico',            'rfc',        'rfc'],
-      ['CURP — Mexico',           'curp',       'curp'],
-      ['CP — Mexico',             'cp_mx',      'cp_mx'],
-      ['Teléfono — Mexico',       'tel_mx',     'phone_mx'],
-      ['Moneda (MXN)',            'valor_mxn',  'currency_mxn'],
-      ['CUIT — Argentina',        'cuit',       'cuit'],
-      ['DNI — Argentina',         'dni_ar',     'dni_ar'],
-      ['Moneda (ARS)',            'valor_ars',  'currency_ars'],
-      ['RUT — Chile',             'rut',        'rut'],
-      ['NIT — Colombia',          'nit_co',     'nit_co'],
-      ['RUC — Peru',              'ruc_pe',     'ruc_pe'],
-      ['DNI — Peru',              'dni_pe',     'dni_pe']
-    ]
+  'use strict';
+
+  var REPO = 'https://github.com/guilhermebatista-gbs/snmask';
+
+  function F(n, p, l, ph, x) {
+    var o = { n: n, p: p, l: l, ph: ph, im: 'text' };
+    if (x) { for (var k in x) { if (Object.prototype.hasOwnProperty.call(x, k)) { o[k] = x[k]; } } }
+    return o;
+  }
+  var num = { im: 'numeric' };
+
+  var DATA = {
+    eu: {
+      label: 'European Union',
+      featured: [
+        F('iban_de', 'iban_de', 'IBAN · Germany', 'DE89 3704 0044 0532 0130 00'),
+        F('valor_eur', 'currency_eur', 'Amount · EUR', '1.234,56 €', num)
+      ],
+      rest: [
+        F('iban_fr', 'iban_fr', 'IBAN · France', 'FR14 2004 1010 0505 0001 3M02 606'),
+        F('iban_nl', 'iban_nl', 'IBAN · Netherlands', 'NL91 ABNA 0417 1643 00'),
+        F('iban_es', 'iban_es', 'IBAN · Spain', 'ES91 2100 0418 4502 0005 1332'),
+        F('vat_de', 'vat_de', 'VAT · Germany', 'DE811907980', num),
+        F('vat_fr', 'vat_fr', 'VAT · France', 'FR40303265045'),
+        F('vat_nl', 'vat_nl', 'VAT · Netherlands', 'NL999999999B01', num),
+        F('postal_nl', 'postal_nl', 'Postal · Netherlands', '1012 AB', num),
+        F('postal_pt', 'postal_pt', 'Postal · Portugal', '1000-205', num),
+        F('eircode', 'eircode', 'Eircode · Ireland', 'D02 X285'),
+        F('phone_fr', 'phone_fr', 'Phone · France', '01 42 68 53 00', num),
+        F('date_de', 'date_de', 'Date · Germany', '24.12.2026', num),
+        F('date_eu', 'date_eu', 'Date · dd/mm/yyyy', '31/12/2026', num)
+      ]
+    },
+    us: {
+      label: 'United States',
+      featured: [
+        F('phone_number', 'phone', 'Phone · US', '(415) 555-0132', num),
+        F('amount', 'currency', 'Amount · USD', '$ 1,299.00', num)
+      ],
+      rest: [
+        F('phone_intl_f', 'phone_intl', 'Phone · intl', '+1 (415) 555-0132', num),
+        F('ssn', 'ssn', 'SSN', '123-45-6789', num),
+        F('ein', 'ein', 'EIN', '12-3456789', num),
+        F('zip_code', 'zip4', 'ZIP / ZIP+4', '94103-1420', num),
+        F('credit_card', 'credit_card', 'Credit card', '4242 4242 4242 4242', num),
+        F('start_date', 'date_us', 'Date · mm/dd/yyyy', '12/31/2026', num),
+        F('start_time', 'time', 'Time · 24 h', '09:30', num),
+        F('ip_address', 'ip', 'IP address', '10.16.32.64', num),
+        F('plate', 'license_plate', 'License plate', 'SNW-2026'),
+        F('pct', 'percent', 'Percent', '12.50 %', num),
+        F('qty', 'integer', 'Integer', '25,000', num),
+        F('dec', 'decimal', 'Decimal', '1,234.56', num)
+      ]
+    },
+    latam: {
+      label: 'Latin America',
+      featured: [
+        F('cnpj', 'cnpj', 'CNPJ · Brazil', '12.ABC.345/01DE-35', {
+          badge: 'NEW FORMAT',
+          note: 'Alphanumeric since July 2026 (Receita Federal). The same mask still accepts legacy all-digit CNPJs — digits are a subset of the W token.'
+        }),
+        F('tel_br', 'phone_br', 'Telefone · Brazil', '(11) 91234-5678', {
+          im: 'numeric', note: 'Dynamic mask — grows from 8 to 9 digits as you type.'
+        })
+      ],
+      rest: [
+        F('cpf', 'cpf', 'CPF · Brazil', '123.456.789-09', num),
+        F('doc', 'cpf_cnpj', 'CPF ou CNPJ', 'starts as CPF, grows to CNPJ'),
+        F('cep', 'cep', 'CEP · Brazil', '01310-100', num),
+        F('valor', 'currency_brl', 'Moeda · BRL', 'R$ 1.234,56', num),
+        F('placa_br', 'placa', 'Placa Mercosul', 'BRA0S17'),
+        F('rfc', 'rfc', 'RFC · Mexico', 'GODE561231GR8'),
+        F('curp', 'curp', 'CURP · Mexico', 'GODE561231HDFNZR08'),
+        F('tel_mx', 'phone_mx', 'Teléfono · Mexico', '55 1234 5678', num),
+        F('cuit', 'cuit', 'CUIT · Argentina', '20-12345678-6', num),
+        F('rut', 'rut', 'RUT · Chile', '12.345.678-5'),
+        F('nit_co', 'nit_co', 'NIT · Colombia', '900.123.456-7', num),
+        F('ruc_pe', 'ruc_pe', 'RUC · Peru', '20512345678', num)
+      ]
+    }
   };
 
-  function build(gridId, rows) {
-    var host = document.getElementById(gridId), html = '';
-    rows.forEach(function (r) {
-      html += '<div class="card">' +
-              '<label>' + r[0] + '<span class="preset">' + r[2] + '</span></label>' +
-              '<input type="text" id="sp_formfield_' + r[1] + '">' +
-              '<div class="raw" id="raw_' + r[1] + '"></div></div>';
-    });
-    host.innerHTML = html;
-    rows.forEach(function (r) {
-      var out = document.getElementById('raw_' + r[1]);
-      SNMask.apply(r[1], r[2], {
-        watch: false,
-        onAccept: function (v, raw, m) {
-          out.innerHTML = raw
-            ? 'unmasked: <b>' + raw + '</b>' + (m.complete ? ' <span class="ok">&#10003; complete</span>' : '')
-            : '';
-        }
-      });
+  var ORDER_TABS = ['eu', 'us', 'latam'];
+  var flat = {}, all = [];
+  ORDER_TABS.forEach(function (k) {
+    DATA[k].featured.concat(DATA[k].rest).forEach(function (f) { flat[f.n] = f; all.push(f); });
+  });
+
+  var state = { order: [], last: null, pattern: 'AAA-0000', lazy: false, customUsed: false };
+
+  function esc(s) {
+    return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+  }
+  var CHECK = '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"></path></svg>';
+
+  function featCard(f) {
+    return '<div class="card feat">' +
+      '<div class="fieldhead" style="margin-bottom:12px">' +
+        '<label class="flabel" for="sp_formfield_' + f.n + '">' + esc(f.l) + '</label>' +
+        (f.badge ? '<span class="badge">' + esc(f.badge) + '</span>' : '') +
+        '<code class="fpreset">\'' + esc(f.p) + '\'</code>' +
+      '</div>' +
+      '<input class="in-lg" id="sp_formfield_' + f.n + '" type="text" inputmode="' + f.im + '" placeholder="' + esc(f.ph) + '" autocomplete="off" autocapitalize="off" spellcheck="false">' +
+      '<div class="rawrow">' +
+        '<span class="rawkey">unmasked</span>' +
+        '<span class="rawval" data-raw="' + f.n + '">—</span>' +
+        '<span class="done" data-done="' + f.n + '">' + CHECK + '<span>complete</span></span>' +
+      '</div>' +
+      (f.note ? '<p class="note">' + esc(f.note) + '</p>' : '') +
+    '</div>';
+  }
+
+  function miniCard(f) {
+    return '<div class="mini">' +
+      '<div class="top">' +
+        '<label for="sp_formfield_' + f.n + '">' + esc(f.l) + '</label>' +
+        '<code>\'' + esc(f.p) + '\'</code>' +
+      '</div>' +
+      '<input class="in-sm" id="sp_formfield_' + f.n + '" type="text" inputmode="' + f.im + '" placeholder="' + esc(f.ph) + '" autocomplete="off" autocapitalize="off" spellcheck="false">' +
+      '<div class="rawrow">' +
+        '<span class="rawval" data-raw="' + f.n + '">—</span>' +
+        '<span class="done" data-done="' + f.n + '" style="margin-left:auto">' + CHECK + '</span>' +
+      '</div>' +
+    '</div>';
+  }
+
+  function buildPanels() {
+    var host = document.getElementById('panels');
+    host.innerHTML = ORDER_TABS.map(function (k) {
+      var d = DATA[k];
+      return '<div class="panel" id="panel-' + k + '" role="tabpanel" aria-label="' + esc(d.label) + '"' + (k === 'eu' ? '' : ' hidden') + '>' +
+        '<div class="grid-feat">' + d.featured.map(featCard).join('') + '</div>' +
+        '<div class="grid-rest">' + d.rest.map(miniCard).join('') + '</div>' +
+      '</div>';
+    }).join('');
+  }
+
+  function selectTab(k) {
+    ORDER_TABS.forEach(function (t) {
+      var btn = document.getElementById('tab-' + t);
+      var pan = document.getElementById('panel-' + t);
+      var on = t === k;
+      btn.setAttribute('aria-selected', on ? 'true' : 'false');
+      btn.tabIndex = on ? 0 : -1;
+      if (on) { pan.removeAttribute('hidden'); } else { pan.setAttribute('hidden', ''); }
     });
   }
 
-  Object.keys(GROUPS).forEach(function (k) { build(k, GROUPS[k]); });
+  /* ---------- snippet ---------- */
 
-  // ---- custom pattern playground -------------------------------------
-  var pat = document.getElementById('pat');
-  var tryIn = document.getElementById('try');
-  var tryRaw = document.getElementById('try-raw');
-  var lazy = document.getElementById('lazy');
+  function snippetLines() {
+    var L = [];
+    function P(a, b, o) {
+      var l = { a: a, b: b || '' };
+      if (o) { for (var k in o) { l[k] = o[k]; } }
+      L.push(l);
+    }
+    P('function onLoad() {');
+    P('    snmask(function (SNMask) {');
+    P(' ');
+    P('        SNMask.applyAll({');
+    if (!state.order.length) {
+      P('            // type in any field — it lands here', '', { m: 1 });
+    } else {
+      var w = 0;
+      state.order.forEach(function (n) { if (n.length > w) { w = n.length; } });
+      state.order.forEach(function (n, i) {
+        var f = flat[n] || { p: '' };
+        var pad = new Array(w - n.length + 2).join(' ');
+        P('            ' + n + ':' + pad, "'" + f.p + "'" + (i < state.order.length - 1 ? ',' : ''), { h: state.last === n });
+      });
+    }
+    P('        });');
+    if (state.customUsed) {
+      P(' ');
+      P('        // custom pattern', '', { m: 1 });
+      var pat = (state.pattern || '0').replace(/\\/g, '\\\\').replace(/'/g, "\\'");
+      P("        SNMask.apply('your_field', ", "'" + pat + "'" + (state.lazy ? ', { lazy: false }' : '') + ');', { h: state.last === 'custom_try' });
+    }
+    P(' ');
+    P('    });');
+    P(' ');
+    P('    /* loader — copy as-is */', '', { m: 1 });
+    ['    function snmask(cb) {',
+     '        var w; try { w = window.top.document ? window.top : window; } catch (e) { w = window; }',
+     '        if (w.SNMask) { return cb(w.SNMask); }',
+     '        var d = w.document;',
+     "        if (!d.getElementById('snmask-lib')) {",
+     "            var s = d.createElement('script'); s.id = 'snmask-lib'; s.src = '/snmask.jsdbx';",
+     '            (d.head || d.body).appendChild(s);',
+     '        }',
+     '        var n = 0, t = setInterval(function () {',
+     '            if (w.SNMask) { clearInterval(t); cb(w.SNMask); } else if (++n > 200) { clearInterval(t); }',
+     '        }, 25);',
+     '    }',
+     '}'].forEach(function (t) { P(t); });
+    return L;
+  }
 
-  function rebuild() {
-    SNMask.destroy('try');
-    tryIn.value = '';
-    SNMask.apply(tryIn, pat.value || '0', {
-      lazy: !lazy.checked,
-      watch: false,
+  function snippetText() {
+    return snippetLines().map(function (l) { return (l.a + l.b).replace(/\s+$/, ''); }).join('\n');
+  }
+
+  function renderSnippet() {
+    var lines = snippetLines();
+    document.getElementById('snipbody').innerHTML = lines.map(function (l) {
+      var cls = (l.m ? ' m' : '') + (l.h ? ' h' : '');
+      return '<div class="' + cls.trim() + '">' + esc(l.a) + (l.b ? '<span class="s">' + esc(l.b) + '</span>' : '') + '</div>';
+    }).join('');
+    var n = state.order.length + (state.customUsed ? 1 : 0);
+    document.getElementById('wired').textContent = n ? (n + (n === 1 ? ' field wired' : ' fields wired')) : 'nothing wired yet';
+  }
+
+  /* ---------- clipboard ---------- */
+
+  function toClipboard(text, btn, label) {
+    function fallback() {
+      var ta = document.createElement('textarea');
+      ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0';
+      document.body.appendChild(ta); ta.select();
+      try { document.execCommand('copy'); } catch (e) {}
+      document.body.removeChild(ta);
+    }
+    try {
+      if (navigator.clipboard && navigator.clipboard.writeText) { navigator.clipboard.writeText(text)['catch'](fallback); }
+      else { fallback(); }
+    } catch (e) { fallback(); }
+    if (btn) {
+      var old = btn.getAttribute('data-label') || btn.textContent;
+      btn.setAttribute('data-label', old);
+      btn.textContent = label || 'Copied';
+      setTimeout(function () { btn.textContent = old; }, 1600);
+    }
+  }
+
+  /* The library source is embedded in this page, so "copy snmask.js"
+     never depends on a network request. */
+  function libText() {
+    var el = document.getElementById('snmask-source');
+    return el ? el.textContent : '';
+  }
+
+  /* ---------- field wiring ---------- */
+
+  function onField(n, raw, complete) {
+    var rawEl = document.querySelector('[data-raw="' + n + '"]');
+    var doneEl = document.querySelector('[data-done="' + n + '"]');
+    if (rawEl) {
+      rawEl.textContent = raw || '—';
+      rawEl.className = 'rawval' + (raw ? ' on' : '');
+    }
+    if (doneEl) { doneEl.className = 'done' + (complete ? ' show' : ''); }
+
+    var prev = state[n + '__raw'] || '';
+    state[n + '__raw'] = raw;
+    if (raw && raw !== prev) {
+      if (state.order.indexOf(n) === -1) { state.order.push(n); }
+      state.last = n;
+      renderSnippet();
+    } else if (!raw && prev) {
+      renderSnippet();
+    }
+  }
+
+  function fire(el) {
+    var ev;
+    try { ev = new Event('input', { bubbles: true }); }
+    catch (e) { ev = document.createEvent('HTMLEvents'); ev.initEvent('input', true, false); }
+    el.dispatchEvent(ev);
+  }
+
+  /* ---------- hero auto-demo ---------- */
+
+  function heroDemo() {
+    var el = document.getElementById('sp_formfield_demo_phone');
+    if (!el) { return; }
+    var reduce = false;
+    try { reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) {}
+    if (reduce) { el.value = '4155550132'; fire(el); return; }
+
+    var nums = ['4155550132', '3125550148'], ni = 0, ci = 0, phase = 0, hold = 0, timer;
+    function stop() {
+      if (timer) { clearInterval(timer); timer = null; }
+      el.removeEventListener('pointerdown', stop);
+      el.removeEventListener('keydown', stop);
+      el.removeEventListener('focus', stop);
+      if (el.value) { el.value = ''; fire(el); }
+    }
+    el.addEventListener('pointerdown', stop);
+    el.addEventListener('keydown', stop);
+    el.addEventListener('focus', stop);
+    timer = setInterval(function () {
+      if (document.hidden) { return; }
+      if (phase === 0) {
+        el.value += nums[ni].charAt(ci++); fire(el);
+        if (ci >= nums[ni].length) { phase = 1; hold = 0; }
+      } else if (phase === 1) {
+        if (++hold >= 11) { phase = 2; }
+      } else {
+        el.value = ''; fire(el);
+        ni = (ni + 1) % nums.length; ci = 0; phase = 0;
+      }
+    }, 125);
+  }
+
+  /* ---------- custom pattern ---------- */
+
+  var patTimer;
+  function applyCustom() {
+    var el = document.getElementById('custom_try');
+    if (!el || !window.SNMask) { return; }
+    try { SNMask.destroy('custom_try'); } catch (e) {}
+    el.value = '';
+    onCustom('', false);
+    SNMask.apply(el, state.pattern || '0', {
+      lazy: !state.lazy, watch: false,
       onAccept: function (v, raw, m) {
-        tryRaw.innerHTML = raw
-          ? 'unmasked: <b>' + raw + '</b>' + (m.complete ? ' <span class="ok">&#10003; complete</span>' : '')
-          : '';
+        onCustom(raw, m.complete);
+        if (raw) {
+          state.customUsed = true;
+          state.last = 'custom_try';
+          renderSnippet();
+        }
       }
     });
-    snippet();
-  }
-  pat.addEventListener('input', rebuild);
-  lazy.addEventListener('change', rebuild);
-
-  function snippet() {
-    var lines = [];
-    lines.push('function onLoad() {');
-    lines.push('    snmask(function (SNMask) {');
-    lines.push('');
-    lines.push('        SNMask.applyAll({');
-    var all = [];
-    Object.keys(GROUPS).forEach(function (k) {
-      GROUPS[k].forEach(function (r) { all.push([r[1], r[2]]); });
-    });
-    var w = 0;
-    all.forEach(function (a) { w = Math.max(w, a[0].length); });
-    all.forEach(function (a, i) {
-      var padding = new Array(w - a[0].length + 1).join(' ');
-      lines.push('            ' + a[0] + ':' + padding + " '" + a[1] + "'" + (i < all.length - 1 ? ',' : ''));
-    });
-    lines.push('        });');
-    if (pat.value) {
-      lines.push('');
-      lines.push('        // custom pattern');
-      lines.push("        SNMask.apply('serial', '" + pat.value.replace(/'/g, "\\'") + "'" +
-                 (lazy.checked ? ', { lazy: false }' : '') + ');');
-    }
-    lines.push('');
-    lines.push('    });');
-    lines.push('');
-    lines.push('    /* loader — copy as-is */');
-    lines.push('    function snmask(cb) {');
-    lines.push('        var w; try { w = window.top.document ? window.top : window; } catch (e) { w = window; }');
-    lines.push('        if (w.SNMask) { return cb(w.SNMask); }');
-    lines.push('        var d = w.document;');
-    lines.push("        if (!d.getElementById('snmask-lib')) {");
-    lines.push("            var s = d.createElement('script'); s.id = 'snmask-lib'; s.src = '/snmask.jsdbx';");
-    lines.push('            (d.head || d.body).appendChild(s);');
-    lines.push('        }');
-    lines.push('        var n = 0, t = setInterval(function () {');
-    lines.push('            if (w.SNMask) { clearInterval(t); cb(w.SNMask); } else if (++n > 200) { clearInterval(t); }');
-    lines.push('        }, 25);');
-    lines.push('    }');
-    lines.push('}');
-    document.getElementById('snippet').textContent = lines.join('\n');
   }
 
-  rebuild();
+  function onCustom(raw, complete) {
+    var r = document.getElementById('try-raw');
+    var d = document.getElementById('try-done');
+    r.textContent = raw || '—';
+    r.className = 'rawval' + (raw ? ' on' : '');
+    d.className = 'done' + (complete ? ' show' : '');
+  }
+
+  /* ---------- boot ---------- */
+
+  function boot() {
+    buildPanels();
+
+    ORDER_TABS.forEach(function (k) {
+      document.getElementById('tab-' + k).addEventListener('click', function () { selectTab(k); });
+    });
+    document.querySelector('.tabs').addEventListener('keydown', function (e) {
+      var i = ORDER_TABS.indexOf(
+        (document.querySelector('.tab[aria-selected="true"]') || {}).id ?
+          document.querySelector('.tab[aria-selected="true"]').id.replace('tab-', '') : 'eu'
+      );
+      var j = -1;
+      if (e.key === 'ArrowRight') { j = (i + 1) % ORDER_TABS.length; }
+      if (e.key === 'ArrowLeft') { j = (i - 1 + ORDER_TABS.length) % ORDER_TABS.length; }
+      if (j > -1) { e.preventDefault(); selectTab(ORDER_TABS[j]); document.getElementById('tab-' + ORDER_TABS[j]).focus(); }
+    });
+
+    all.forEach(function (f) {
+      SNMask.apply(f.n, f.p, {
+        watch: false,
+        onAccept: function (v, raw, m) { onField(f.n, raw, m.complete); }
+      });
+    });
+
+    SNMask.apply('demo_phone', 'phone', {
+      watch: false,
+      onAccept: function (v, raw, m) {
+        var r = document.getElementById('hero-raw');
+        var d = document.getElementById('hero-done');
+        r.textContent = raw || '—';
+        r.className = 'rawval' + (raw ? ' on' : '');
+        d.className = 'done' + (m.complete ? ' show' : '');
+      }
+    });
+
+    var pat = document.getElementById('cp_pattern');
+    pat.value = state.pattern;
+    pat.addEventListener('input', function (e) {
+      state.pattern = e.target.value;
+      clearTimeout(patTimer);
+      patTimer = setTimeout(applyCustom, 160);
+    });
+    document.getElementById('cp_lazy').addEventListener('change', function (e) {
+      state.lazy = e.target.checked;
+      applyCustom();
+    });
+    applyCustom();
+
+    document.getElementById('copy-hero').addEventListener('click', function () {
+      toClipboard(libText(), this, 'Copied snmask.js');
+    });
+    document.getElementById('copy-pane').addEventListener('click', function () {
+      toClipboard(snippetText(), this, 'Copied');
+    });
+    document.getElementById('copy-s1').addEventListener('click', function () {
+      toClipboard(libText(), this, 'Copied library');
+    });
+    document.getElementById('copy-s2').addEventListener('click', function () {
+      toClipboard(snippetText(), this, 'Copied script');
+    });
+
+    var pc = Object.keys(SNMask.presets).length;
+    document.getElementById('presetcount').textContent = pc + ' presets';
+
+    Array.prototype.forEach.call(document.querySelectorAll('[data-repo]'), function (a) {
+      a.href = REPO;
+    });
+
+    renderSnippet();
+    heroDemo();
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', boot);
+  } else {
+    boot();
+  }
 })();
 </script>
 </body>

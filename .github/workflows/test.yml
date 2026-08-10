@@ -28,15 +28,15 @@ jobs:
 
   build-in-sync:
     runs-on: ubuntu-latest
-    name: playground matches source
+    name: site matches source
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
-      - name: Regenerate the playground from snmask.js
+      - name: Regenerate the site and the standalone playground
         run: |
           node build-demo.js
-          cp SNMask-playground.html docs/index.html
-      - name: Fail if the committed playground is stale
+          node build-site.js
+      - name: Fail if the committed output is stale
         run: git diff --exit-code -- SNMask-playground.html docs/index.html

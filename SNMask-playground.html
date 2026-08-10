@@ -641,7 +641,7 @@
         return null;
     }
 
-    function cssEscape(s) { return String(s).replace(/["\\]/g, '\\/*__SNMASK__*/'); }
+    function cssEscape(s) { return String(s).replace(/["\\]/g, '\\$&'); }
 
     function isMaskable(el) {
         if (!el || !el.tagName) { return false; }
