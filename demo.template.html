@@ -1,0 +1,280 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SNMask — Playground</title>
+<style>
+  :root{
+    --bg:#0f1216; --panel:#171b21; --panel2:#1e242c; --line:#2a323c;
+    --ink:#e8edf3; --muted:#93a1b0; --accent:#62d0b0; --accent2:#7aa2f7; --warn:#f0a868;
+    --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+  }
+  @media (prefers-color-scheme: light){
+    :root{ --bg:#f6f8fa; --panel:#ffffff; --panel2:#f0f3f6; --line:#dfe5ec;
+           --ink:#111820; --muted:#5c6b7a; --accent:#0f9d7e; --accent2:#3b6fd4; }
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);
+       font:15px/1.55 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}
+  .wrap{max-width:1080px;margin:0 auto;padding:40px 20px 80px}
+  header{margin-bottom:32px}
+  h1{margin:0 0 6px;font-size:28px;letter-spacing:-.02em}
+  h1 span{color:var(--accent)}
+  .sub{color:var(--muted);margin:0}
+  .badges{margin-top:14px;display:flex;gap:8px;flex-wrap:wrap}
+  .badge{background:var(--panel2);border:1px solid var(--line);border-radius:999px;
+         padding:3px 11px;font-size:12px;color:var(--muted)}
+  h2{font-size:14px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);
+     margin:36px 0 14px;font-weight:600}
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:14px}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:14px 16px}
+  .card label{display:block;font-size:12px;font-weight:600;color:var(--muted);
+              text-transform:uppercase;letter-spacing:.05em;margin-bottom:7px}
+  .card .preset{font-family:var(--mono);font-size:11px;color:var(--accent2);float:right;
+                text-transform:none;letter-spacing:0}
+  input[type=text]{width:100%;background:var(--panel2);border:1px solid var(--line);
+    border-radius:7px;color:var(--ink);padding:9px 11px;font:14px var(--mono);outline:none}
+  input[type=text]:focus{border-color:var(--accent);box-shadow:0 0 0 3px rgba(98,208,176,.15)}
+  .raw{margin-top:7px;font:11px var(--mono);color:var(--muted);min-height:15px}
+  .raw b{color:var(--accent)}
+  .ok{color:var(--accent)}
+  .play{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:18px}
+  .row{display:flex;gap:12px;flex-wrap:wrap;align-items:flex-end}
+  .row>div{flex:1;min-width:200px}
+  table.tok{border-collapse:collapse;width:100%;margin-top:14px;font-size:13px}
+  table.tok td,table.tok th{border-bottom:1px solid var(--line);padding:6px 8px;text-align:left}
+  table.tok th{color:var(--muted);font-size:11px;text-transform:uppercase;letter-spacing:.06em}
+  table.tok code{font-family:var(--mono);color:var(--accent)}
+  pre{background:var(--panel2);border:1px solid var(--line);border-radius:8px;padding:14px;
+      overflow:auto;font:12.5px/1.55 var(--mono);margin:0}
+  .hint{color:var(--muted);font-size:13px;margin:0 0 14px}
+  footer{margin-top:48px;padding-top:20px;border-top:1px solid var(--line);
+         color:var(--muted);font-size:12.5px}
+  .chk{display:flex;gap:16px;align-items:center;margin:12px 0 0;font-size:13px;color:var(--muted)}
+  .chk label{display:flex;gap:6px;align-items:center;cursor:pointer}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header>
+  <h1>SN<span>Mask</span> — playground</h1>
+  <p class="sub">Zero-dependency input masking for ServiceNow — EU, US and Latin America presets, all verified against official 2026 formats. Type in any field below.</p>
+  <div class="badges">
+    <span class="badge">no CDN</span>
+    <span class="badge">no Service Portal theme change</span>
+    <span class="badge">Portal + Employee Center + classic UI</span>
+    <span class="badge" id="size">~5.3 KB gzipped</span>
+    <span class="badge">formats verified 2026 · CNPJ alfanumérico ready</span>
+  </div>
+</header>
+
+<h2>European Union</h2>
+<div class="grid" id="grid-eu"></div>
+
+<h2>United States</h2>
+<div class="grid" id="grid-us"></div>
+
+<h2>Latin America</h2>
+<div class="grid" id="grid-latam"></div>
+
+<h2>Custom pattern</h2>
+<div class="play">
+  <p class="hint">Any string works as a mask. Characters that are not tokens are treated as literals.</p>
+  <div class="row">
+    <div>
+      <label style="font-size:12px;color:var(--muted);display:block;margin-bottom:6px">PATTERN</label>
+      <input type="text" id="pat" value="AAA-0000">
+    </div>
+    <div>
+      <label style="font-size:12px;color:var(--muted);display:block;margin-bottom:6px">TRY IT</label>
+      <input type="text" id="try" placeholder="type here">
+    </div>
+  </div>
+  <div class="chk">
+    <label><input type="checkbox" id="lazy"> show placeholder skeleton (<code>lazy: false</code>)</label>
+  </div>
+  <div class="raw" id="try-raw"></div>
+  <table class="tok">
+    <tr><th>Token</th><th>Accepts</th><th>Example pattern</th></tr>
+    <tr><td><code>0</code></td><td>digit</td><td><code>(000) 000-0000</code></td></tr>
+    <tr><td><code>a</code></td><td>letter, kept as typed</td><td><code>aa-00</code></td></tr>
+    <tr><td><code>A</code></td><td>letter, forced UPPERCASE</td><td><code>AAA-0000</code></td></tr>
+    <tr><td><code>z</code></td><td>letter, forced lowercase</td><td><code>zzz.000</code></td></tr>
+    <tr><td><code>*</code></td><td>letter or digit</td><td><code>***-***</code></td></tr>
+    <tr><td><code>W</code></td><td>letter or digit, UPPERCASE</td><td><code>WWW 000</code></td></tr>
+    <tr><td><code>S</code></td><td>any non-space character</td><td><code>SSSS</code></td></tr>
+    <tr><td><code>K</code></td><td>digit or letter K (Chilean RUT check char)</td><td><code>0.000.000-K</code></td></tr>
+    <tr><td><code>\</code></td><td>escape — <code>\0</code> is a literal zero, <code>\S</code> a literal S</td><td><code>E\S00 0000 …</code></td></tr>
+  </table>
+</div>
+
+<h2>The Catalog Client Script this produces</h2>
+<pre id="snippet"></pre>
+
+<footer>
+  SNMask · MIT · Guilherme Batista da Silva —
+  a library replacement for the iMask.js + Service Portal theme approach.
+</footer>
+
+</div>
+
+<script>/*__SNMASK__*/</script>
+<script>
+(function () {
+  var GROUPS = {
+    'grid-eu': [
+      ['IBAN — Germany',       'iban_de',       'iban_de'],
+      ['IBAN — France',        'iban_fr',       'iban_fr'],
+      ['IBAN — Netherlands',   'iban_nl',       'iban_nl'],
+      ['IBAN — Spain',         'iban_es',       'iban_es'],
+      ['IBAN — Italy',         'iban_it',       'iban_it'],
+      ['VAT — Germany',        'vat_de',        'vat_de'],
+      ['VAT — Netherlands',    'vat_nl',        'vat_nl'],
+      ['VAT — France',         'vat_fr',        'vat_fr'],
+      ['Postal — Netherlands', 'postal_nl',     'postal_nl'],
+      ['Postal — Portugal',    'postal_pt',     'postal_pt'],
+      ['Postal — Poland',      'postal_pl',     'postal_pl'],
+      ['Eircode — Ireland',    'eircode',       'eircode'],
+      ['Phone — France',       'phone_fr',      'phone_fr'],
+      ['Phone — Spain',        'phone_es',      'phone_es'],
+      ['Phone — E.164',        'phone_e164',    'phone_e164'],
+      ['Date (dd/mm/yyyy)',    'date_eu',       'date_eu'],
+      ['Date — Germany',       'date_de',       'date_de'],
+      ['Currency (EUR)',       'valor_eur',     'currency_eur']
+    ],
+    'grid-us': [
+      ['Phone',              'phone_number',  'phone'],
+      ['Phone (intl)',       'phone_intl_f',  'phone_intl'],
+      ['SSN',                'ssn',           'ssn'],
+      ['EIN',                'ein',           'ein'],
+      ['ZIP / ZIP+4',        'zip_code',      'zip4'],
+      ['Credit card',        'credit_card',   'credit_card'],
+      ['Date (mm/dd/yyyy)',  'start_date',    'date_us'],
+      ['Time',               'start_time',    'time'],
+      ['IP address',         'ip_address',    'ip'],
+      ['License plate',      'plate',         'license_plate'],
+      ['Currency (USD)',     'amount',        'currency'],
+      ['Percent',            'pct',           'percent'],
+      ['Integer',            'qty',           'integer'],
+      ['Decimal',            'dec',           'decimal']
+    ],
+    'grid-latam': [
+      ['CPF — Brazil',            'cpf',        'cpf'],
+      ['CNPJ — Brazil (alfanumérico 2026)', 'cnpj', 'cnpj'],
+      ['CPF ou CNPJ — Brazil',    'doc',        'cpf_cnpj'],
+      ['CEP — Brazil',            'cep',        'cep'],
+      ['Telefone — Brazil',       'tel_br',     'phone_br'],
+      ['Moeda (BRL)',             'valor',      'currency_brl'],
+      ['Placa Mercosul — Brazil', 'placa_br',   'placa'],
+      ['RFC — Mexico',            'rfc',        'rfc'],
+      ['CURP — Mexico',           'curp',       'curp'],
+      ['CP — Mexico',             'cp_mx',      'cp_mx'],
+      ['Teléfono — Mexico',       'tel_mx',     'phone_mx'],
+      ['Moneda (MXN)',            'valor_mxn',  'currency_mxn'],
+      ['CUIT — Argentina',        'cuit',       'cuit'],
+      ['DNI — Argentina',         'dni_ar',     'dni_ar'],
+      ['Moneda (ARS)',            'valor_ars',  'currency_ars'],
+      ['RUT — Chile',             'rut',        'rut'],
+      ['NIT — Colombia',          'nit_co',     'nit_co'],
+      ['RUC — Peru',              'ruc_pe',     'ruc_pe'],
+      ['DNI — Peru',              'dni_pe',     'dni_pe']
+    ]
+  };
+
+  function build(gridId, rows) {
+    var host = document.getElementById(gridId), html = '';
+    rows.forEach(function (r) {
+      html += '<div class="card">' +
+              '<label>' + r[0] + '<span class="preset">' + r[2] + '</span></label>' +
+              '<input type="text" id="sp_formfield_' + r[1] + '">' +
+              '<div class="raw" id="raw_' + r[1] + '"></div></div>';
+    });
+    host.innerHTML = html;
+    rows.forEach(function (r) {
+      var out = document.getElementById('raw_' + r[1]);
+      SNMask.apply(r[1], r[2], {
+        watch: false,
+        onAccept: function (v, raw, m) {
+          out.innerHTML = raw
+            ? 'unmasked: <b>' + raw + '</b>' + (m.complete ? ' <span class="ok">&#10003; complete</span>' : '')
+            : '';
+        }
+      });
+    });
+  }
+
+  Object.keys(GROUPS).forEach(function (k) { build(k, GROUPS[k]); });
+
+  // ---- custom pattern playground -------------------------------------
+  var pat = document.getElementById('pat');
+  var tryIn = document.getElementById('try');
+  var tryRaw = document.getElementById('try-raw');
+  var lazy = document.getElementById('lazy');
+
+  function rebuild() {
+    SNMask.destroy('try');
+    tryIn.value = '';
+    SNMask.apply(tryIn, pat.value || '0', {
+      lazy: !lazy.checked,
+      watch: false,
+      onAccept: function (v, raw, m) {
+        tryRaw.innerHTML = raw
+          ? 'unmasked: <b>' + raw + '</b>' + (m.complete ? ' <span class="ok">&#10003; complete</span>' : '')
+          : '';
+      }
+    });
+    snippet();
+  }
+  pat.addEventListener('input', rebuild);
+  lazy.addEventListener('change', rebuild);
+
+  function snippet() {
+    var lines = [];
+    lines.push('function onLoad() {');
+    lines.push('    snmask(function (SNMask) {');
+    lines.push('');
+    lines.push('        SNMask.applyAll({');
+    var all = [];
+    Object.keys(GROUPS).forEach(function (k) {
+      GROUPS[k].forEach(function (r) { all.push([r[1], r[2]]); });
+    });
+    var w = 0;
+    all.forEach(function (a) { w = Math.max(w, a[0].length); });
+    all.forEach(function (a, i) {
+      var padding = new Array(w - a[0].length + 1).join(' ');
+      lines.push('            ' + a[0] + ':' + padding + " '" + a[1] + "'" + (i < all.length - 1 ? ',' : ''));
+    });
+    lines.push('        });');
+    if (pat.value) {
+      lines.push('');
+      lines.push('        // custom pattern');
+      lines.push("        SNMask.apply('serial', '" + pat.value.replace(/'/g, "\\'") + "'" +
+                 (lazy.checked ? ', { lazy: false }' : '') + ');');
+    }
+    lines.push('');
+    lines.push('    });');
+    lines.push('');
+    lines.push('    /* loader — copy as-is */');
+    lines.push('    function snmask(cb) {');
+    lines.push('        var w; try { w = window.top.document ? window.top : window; } catch (e) { w = window; }');
+    lines.push('        if (w.SNMask) { return cb(w.SNMask); }');
+    lines.push('        var d = w.document;');
+    lines.push("        if (!d.getElementById('snmask-lib')) {");
+    lines.push("            var s = d.createElement('script'); s.id = 'snmask-lib'; s.src = '/snmask.jsdbx';");
+    lines.push('            (d.head || d.body).appendChild(s);');
+    lines.push('        }');
+    lines.push('        var n = 0, t = setInterval(function () {');
+    lines.push('            if (w.SNMask) { clearInterval(t); cb(w.SNMask); } else if (++n > 200) { clearInterval(t); }');
+    lines.push('        }, 25);');
+    lines.push('    }');
+    lines.push('}');
+    document.getElementById('snippet').textContent = lines.join('\n');
+  }
+
+  rebuild();
+})();
+</script>
+</body>
+</html>

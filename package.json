@@ -1,0 +1,46 @@
+{
+  "name": "snmask",
+  "version": "1.1.0",
+  "description": "Zero-dependency input masking for ServiceNow (Service Portal, Employee Center, classic UI)",
+  "main": "snmask.js",
+  "files": [
+    "snmask.js",
+    "snmask.min.js",
+    "servicenow/",
+    "snippets/",
+    "README.md",
+    "LICENSE"
+  ],
+  "scripts": {
+    "test": "node test.js && node test-dom.js",
+    "build": "terser snmask.js -c -m --comments \"/^!/\" -o snmask.min.js && node build-xml.js && node build-demo.js && cp SNMask-playground.html docs/index.html"
+  },
+  "keywords": [
+    "servicenow",
+    "input-mask",
+    "mask",
+    "service-portal",
+    "employee-center",
+    "catalog-client-script",
+    "cnpj",
+    "iban",
+    "vat",
+    "cpf",
+    "rut",
+    "curp"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/guilhermebatista-gbs/snmask.git"
+  },
+  "homepage": "https://guilhermebatista-gbs.github.io/snmask/",
+  "bugs": {
+    "url": "https://github.com/guilhermebatista-gbs/snmask/issues"
+  },
+  "author": "Guilherme Batista da Silva",
+  "license": "MIT",
+  "devDependencies": {
+    "jsdom": "^30.0.1",
+    "terser": "^5.49.0"
+  }
+}
