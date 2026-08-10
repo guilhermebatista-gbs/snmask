@@ -8,13 +8,35 @@ on:
 jobs:
   test:
     runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        # jsdom 30 requires Node >= 22.22. The library itself is ES5 and
+        # browser-targeted; Node only runs the test harness.
+        node: ['22', '24']
+    name: node ${{ matrix.node }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
-          node-version: '20'
-      - run: npm install jsdom --no-fund --no-audit
+          node-version: ${{ matrix.node }}
+      - run: npm install --no-fund --no-audit
       - name: Logic tests
         run: node test.js
       - name: DOM tests
         run: node test-dom.js
+
+  build-in-sync:
+    runs-on: ubuntu-latest
+    name: playground matches source
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Regenerate the playground from snmask.js
+        run: |
+          node build-demo.js
+          cp SNMask-playground.html docs/index.html
+      - name: Fail if the committed playground is stale
+        run: git diff --exit-code -- SNMask-playground.html docs/index.html
